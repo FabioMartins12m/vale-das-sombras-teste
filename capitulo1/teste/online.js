@@ -1,7 +1,8 @@
 // Teste do MODO ONLINE com quatro aparelhos separados (cada um num contexto próprio
 // do navegador, sem armazenamento em comum) e um Supabase SIMULADO em memória.
 //   node teste/online.js              banco já migrado (aceita challenge, progress...)
-//   MIGRADO=0 node teste/online.js    banco de hoje (só scene, roll, item)
+//   MIGRADO=0 node teste/online.js    banco de antes da migração (só scene, roll, item)
+//   REAL=1 node teste/online.js       contra o Supabase DE VERDADE (js/config.js), numa sala de teste
 // Prova a conversa entre os aparelhos; não prova o banco real (ver teste/real.js).
 const { chromium } = require('playwright');
 const http = require('http');
@@ -11,6 +12,7 @@ const path = require('path');
 const RAIZ = path.join(__dirname, '..');
 const FOTOS = process.env.FOTOS || path.join(__dirname, 'fotos');
 const MIGRADO = process.env.MIGRADO !== '0';
+const REAL = process.env.REAL === '1';
 const FALSO = 'https://teste.supabase.co';
 const KINDS = MIGRADO ? ['scene', 'roll', 'item', 'status', 'clue', 'challenge', 'progress'] : ['scene', 'roll', 'item'];
 const banco = { linhas: [], prox: 1 };
@@ -61,19 +63,29 @@ const conferir = (c, m) => { c ? oks++ : falhas++; console.log((c ? '  ok  ' : '
   const base = `http://localhost:${srv.address().port}/index.html`;
   const browser = await chromium.launch();
   const erros = [];
-  const SALA = 'ONLINE' + Date.now().toString(36).slice(-4).toUpperCase();
-  console.log('banco ' + (MIGRADO ? 'MIGRADO' : 'de HOJE (sem migração)') + ', sala ' + SALA);
+  const SALA = (REAL ? 'TREAL' : 'ONLINE') + Date.now().toString(36).slice(-5).toUpperCase();
+  console.log((REAL ? 'Supabase REAL' : 'banco simulado ' + (MIGRADO ? 'MIGRADO' : 'sem migração')) + ', sala ' + SALA);
+  // linhas gravadas nesta sala (no simulado, da memória; no real, lidas pela API pública)
+  async function linhasDaSala() {
+    if (!REAL) return banco.linhas;
+    const cfgTxt = fs.readFileSync(path.join(RAIZ, 'js', 'config.js'), 'utf8');
+    const url = /url: '([^']+)'/.exec(cfgTxt)[1], chave = /chave: '([^']+)'/.exec(cfgTxt)[1];
+    const r = await fetch(url + '/rest/v1/rpg_events?select=*&room=eq.' + SALA, { headers: { apikey: chave } });
+    return r.json();
+  }
 
   async function aparelho(papel, vp, sala) {
     const ctx = await browser.newContext({ viewport: vp });
-    await ctx.route(FALSO + '/**', rota);
-    // aponta o site para o Supabase simulado (o js/config.js de verdade aponta para o real)
-    await ctx.addInitScript(f => {
-      let c; Object.defineProperty(window, 'VDS_CONFIG', { configurable: true, get: () => c, set: v => { c = { url: f, chave: v.chave }; } });
-    }, FALSO);
+    if (!REAL) {
+      await ctx.route(FALSO + '/**', rota);
+      // aponta o site para o Supabase simulado (o js/config.js de verdade aponta para o real)
+      await ctx.addInitScript(f => {
+        let c; Object.defineProperty(window, 'VDS_CONFIG', { configurable: true, get: () => c, set: v => { c = { url: f, chave: v.chave }; } });
+      }, FALSO);
+    }
     const p = await ctx.newPage();
     p.on('pageerror', e => erros.push(papel + ': ' + e.message));
-    p.on('console', m => { if (m.type() === 'error' && !/WebSocket|fonts\.g|net::|Failed to load resource/.test(m.text())) erros.push(papel + ': ' + m.text()); });
+    p.on('console', m => { if (m.type() === 'error' && !(!REAL && /WebSocket/.test(m.text())) && !/fonts\.g|net::|Failed to load resource/.test(m.text())) erros.push(papel + ': ' + m.text()); });
     await p.goto(`${base}?papel=${papel}&sala=${sala || SALA}&modo=online`);
     return p;
   }
@@ -84,7 +96,11 @@ const conferir = (c, m) => { c ? oks++ : falhas++; console.log((c ? '  ok  ' : '
 
   await tv.waitForSelector('#tvConexao.conectado', { timeout: 8000 });
   await miguel.waitForSelector('#celConexao.conectado', { timeout: 8000 });
-  conferir(true, 'TV e celulares conectados ao Supabase (simulado)');
+  conferir(true, 'TV e celulares conectados ao Supabase ' + (REAL ? '(REAL)' : '(simulado)'));
+  if (REAL) {
+    await tv.waitForFunction(() => document.querySelectorAll('.ficha-presenca.on').length === 3, null, { timeout: 15000 }).catch(() => {});
+    conferir((await tv.$$('.ficha-presenca.on')).length === 3, 'a TV vê os três celulares na sala (presença real)');
+  }
 
   console.log('Cena e dado (tipos que o banco já aceita)');
   await tv.click('.aba[data-aba=cenas]');
@@ -127,8 +143,8 @@ const conferir = (c, m) => { c ? oks++ : falhas++; console.log((c ? '  ok  ' : '
     await miguel.waitForSelector('.cx-resultado:not([hidden])', { timeout: 6000 });
     await tv.waitForFunction(() => /A caixa azul\s*Resolvido por Miguel/.test(document.getElementById('tvPainel').textContent), null, { timeout: 6000 });
     conferir(true, 'TV (outro aparelho) recebe a conclusão do Miguel');
-    const evs = JSON.stringify(banco.linhas);
-    conferir(!/giro|torre|olho|"lua"|resposta|Dica \d:/.test(evs), 'nada de posição, resposta ou texto de dica foi para o banco');
+    const evs = JSON.stringify(await linhasDaSala());
+    conferir(!/giro|torre|olho|"lua"|resposta|Dica \d:/.test(evs), 'nada de posição, resposta ou texto de dica foi para o banco (' + evs.length + ' bytes conferidos)');
     await miguel.click('.cx-resultado .btn');
 
     console.log('Mestre resolve o relógio pela Natasha; Vitória joga a carta');
