@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<title>Vale das Sombras · Capítulo 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/cap1.css">
+</head>
+<body>
+
+<!-- ================= ENTRADA ================= -->
+<main id="entrada" class="entrada" hidden>
+  <div class="moldura entrada-caixa">
+    <p class="sobretitulo">Capítulo 1 · A Casa de Augusto</p>
+    <h1 class="logo">Vale das Sombras</h1>
+    <label class="campo">
+      <span>Código da sala</span>
+      <input id="sala" type="text" maxlength="20" autocapitalize="characters" spellcheck="false">
+    </label>
+    <p class="campo-rotulo">Quem vai usar este aparelho?</p>
+    <div id="papeis" class="papeis"></div>
+    <div class="modo-local">
+      <p><strong>Modo local (Fase 1).</strong> As telas conversam entre janelas deste mesmo navegador, sem banco de dados. Os aparelhos separados chegam na Fase 4, depois da migração do banco aprovada.</p>
+      <button id="btnQuatro" class="btn" type="button">Abrir as 4 telas neste computador</button>
+    </div>
+  </div>
+</main>
+
+<!-- ================= TV DO MESTRE ================= -->
+<div id="tv" class="tv" hidden>
+  <header class="tv-topo">
+    <div>
+      <p class="sobretitulo">Capítulo 1 · A Casa de Augusto</p>
+      <h1 class="logo pequeno">Vale das Sombras</h1>
+    </div>
+    <div class="tv-topo-dir">
+      <span class="selo-sala">Sala <b id="tvSala"></b> · modo local</span>
+      <button id="tvTela" class="btn mini" type="button">Tela cheia</button>
+      <button id="tvAjustes" class="btn mini" type="button" aria-label="Ajustes">Ajustes</button>
+    </div>
+  </header>
+
+  <aside class="tv-fichas moldura" aria-label="Personagens">
+    <h2 class="painel-titulo">Investigadores</h2>
+    <div id="tvFichas" class="fichas"></div>
+  </aside>
+
+  <main class="tv-centro">
+    <section class="moldura cena-moldura">
+      <div id="tvCena" class="cena-palco"></div>
+      <div class="cena-legenda">
+        <h2 id="tvCenaNome"></h2>
+        <p id="tvCenaTexto"></p>
+      </div>
+    </section>
+    <div class="tv-baixo">
+      <section class="moldura tv-pistas">
+        <h2 class="painel-titulo">Pistas do grupo</h2>
+        <ul id="tvPistas" class="pistas-chips"></ul>
+      </section>
+      <section class="moldura">
+        <h2 class="painel-titulo">Último dado</h2>
+        <div id="tvDado" class="tv-dado"><span class="d-num">–</span><span class="d-txt"></span></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="tv-painel moldura" aria-label="Painel do mestre">
+    <h2 class="painel-titulo">Painel do mestre</h2>
+    <div class="abas" role="tablist">
+      <button class="aba" role="tab" data-aba="desafios" type="button">Desafios</button>
+      <button class="aba" role="tab" data-aba="cenas" type="button">Cenas</button>
+      <button class="aba" role="tab" data-aba="registro" type="button">Registro</button>
+    </div>
+    <div id="tvPainel" class="painel-corpo"></div>
+  </aside>
+</div>
+
+<!-- ================= CELULAR ================= -->
+<div id="cel" class="cel" hidden>
+  <header class="cel-topo">
+    <div id="celRetrato" class="cel-retrato"></div>
+    <div class="cel-id">
+      <h1 id="celNome"></h1>
+      <small id="celPapel"></small>
+      <div id="celBarras" class="cel-barras"></div>
+    </div>
+    <button id="celAjustes" class="icone-btn" type="button" aria-label="Ajustes">⚙</button>
+  </header>
+
+  <div id="celPedido" class="pedido" role="status" hidden>
+    <p id="celPedidoTxt"></p>
+    <button id="celPedidoBtn" class="btn principal" type="button">Investigar</button>
+  </div>
+
+  <main class="cel-conteudo">
+    <section class="cel-aba" data-aba="cena">
+      <div class="moldura cel-cena">
+        <div id="celCenaRolagem" class="cena-rolagem">
+          <div id="celCena" class="cena-palco"></div>
+        </div>
+        <div class="cena-legenda">
+          <h2 id="celCenaNome"></h2>
+          <p id="celCenaTexto"></p>
+        </div>
+      </div>
+      <p class="ajuda-toque">Arraste a cena para os lados e toque nos objetos.</p>
+      <button id="btnMostrarAreas" class="btn mini" type="button" aria-pressed="false">Mostrar onde tocar</button>
+    </section>
+
+    <section class="cel-aba" data-aba="mochila" hidden>
+      <h2 class="painel-titulo">Mochila</h2>
+      <ul id="celMochila" class="mochila"></ul>
+      <p class="ajuda-toque">Toque num item para ver ou dar a alguém.</p>
+    </section>
+
+    <section class="cel-aba" data-aba="diario" hidden>
+      <h2 class="painel-titulo">Meu diário</h2>
+      <ul id="celDiario" class="diario"></ul>
+      <h2 class="painel-titulo">Mostradas ao grupo</h2>
+      <ul id="celGrupo" class="diario"></ul>
+    </section>
+
+    <section class="cel-aba" data-aba="dado" hidden>
+      <h2 class="painel-titulo">Dado</h2>
+      <div id="celDado" class="tv-dado grande"><span class="d-num">–</span><span class="d-txt"></span></div>
+      <button id="btnRolar" class="btn principal grande" type="button">Rolar D20</button>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" data-aba="cena" type="button"><span class="tab-ico ico-cena"></span>Cena</button>
+    <button class="tab" role="tab" data-aba="mochila" type="button"><span class="tab-ico ico-mochila"></span>Mochila</button>
+    <button class="tab" role="tab" data-aba="diario" type="button"><span class="tab-ico ico-diario"></span>Diário</button>
+    <button class="tab" role="tab" data-aba="dado" type="button"><span class="tab-ico ico-dado"></span>Dado</button>
+  </nav>
+</div>
+
+<!-- ================= DESAFIO (tela cheia) ================= -->
+<div id="desafio" class="desafio" role="dialog" aria-modal="true" aria-labelledby="desafioTitulo" hidden>
+  <header class="desafio-cab">
+    <h2 id="desafioTitulo"></h2>
+    <button id="desafioFechar" class="icone-btn" type="button" aria-label="Fechar o desafio (o progresso fica salvo)">✕</button>
+  </header>
+  <div id="desafioCorpo"></div>
+</div>
+
+<!-- ================= FOLHA (olhar objeto, item) ================= -->
+<div id="folha" class="folha-fundo" hidden>
+  <div class="folha moldura" role="dialog" aria-modal="true" aria-labelledby="folhaTitulo">
+    <h2 id="folhaTitulo"></h2>
+    <div id="folhaTexto"></div>
+    <div id="folhaExtra"></div>
+    <button id="folhaFechar" class="btn" type="button">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= AJUSTES ================= -->
+<div id="ajustes" class="folha-fundo" hidden>
+  <div class="folha moldura" role="dialog" aria-modal="true" aria-labelledby="ajTitulo">
+    <h2 id="ajTitulo">Ajustes</h2>
+    <label class="opcao"><input id="ajSom" type="checkbox"> Som</label>
+    <label class="opcao">Volume <input id="ajVolume" type="range" min="0" max="100"></label>
+    <label class="opcao"><input id="ajCalmo" type="checkbox"> Menos movimento</label>
+    <div class="linha-btns">
+      <button id="ajSair" class="btn" type="button">Trocar de personagem</button>
+      <button id="ajApagar" class="btn fraco" type="button">Apagar a sala (teste)</button>
+    </div>
+    <button id="ajFechar" class="btn principal" type="button">Fechar</button>
+  </div>
+</div>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+
+<script src="js/textos.js"></script>
+<script src="js/enigmas.js"></script>
+<script src="js/cenas.js"></script>
+<script src="js/arte_lista.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/som.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/rede.js"></script>
+<script src="js/cena.js"></script>
+<script src="js/caixa.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

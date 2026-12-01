@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Prepara as artes do ChatGPT para o jogo.
+
+Coloque os originais em capitulo1/arte_nova/ com o NOME da lista de prompts
+(PROMPTS_ARTE.md), em .png, .webp ou .jpg. Depois rode:
+
+    python3 capitulo1/ferramentas/preparar_arte.py            (todas)
+    python3 capitulo1/ferramentas/preparar_arte.py caixa_tampa obj_caixa   (só estas)
+
+O que faz, conforme o tipo (tabela LISTA abaixo):
+  cena     corta em 16:9 pelo centro e reduz para 1920x1080 (não tira fundo)
+  objeto   tira o fundo, recorta a sobra e reduz (lado maior até 900 px)
+  anel     tira o fundo e centraliza num quadro 1000x1000 com o diâmetro
+           externo certo (o jogo gira a imagem, então o centro tem que bater)
+  quadrado tira o fundo e centraliza num quadro 1000x1000 (tampa, base, aberta)
+  retrato  corta um quadrado pelo centro-alto e reduz para 512x512
+  icone    tira o fundo, recorta e centraliza num quadro 256x256
+
+Fundo: se a imagem já vem transparente, usa a transparência. Senão, apaga a cor
+da borda (a que mais aparece nos cantos) espalhando a partir das bordas.
+Salva em capitulo1/arte/<nome>.webp e reescreve js/arte_lista.js (o jogo só
+carrega o que está na lista; o resto continua provisório).
+"""
+import json
+import os
+import sys
+from collections import Counter, deque
+
+from PIL import Image
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ENTRADA = os.path.join(RAIZ, 'arte_nova')
+SAIDA = os.path.join(RAIZ, 'arte')
+LISTA_JS = os.path.join(RAIZ, 'js', 'arte_lista.js')
+
+# Faixa de cada anel (raio interno e externo, em fração do meio quadro): bate com
+# FAIXAS em js/caixa.js. A imagem é encaixada no externo e recortada nos dois raios,
+# então o furo do meio sai transparente mesmo que o ChatGPT pinte alguma coisa ali.
+ANEL_FAIXA = {'caixa_anel_1': (0.67, 0.88), 'caixa_anel_2': (0.45, 0.66), 'caixa_anel_3': (0.236, 0.44)}
+
+LISTA = {
+    # cenários
+    'cena_chegada': 'cena', 'cena_fachada': 'cena', 'cena_jantar': 'cena',
+    'cena_carta': 'cena', 'cena_caixa': 'cena', 'cena_corredor': 'cena',
+    # objetos da sala de jantar (camadas por cima do cenário)
+    'obj_carta': 'objeto', 'obj_caixa': 'objeto', 'obj_foto': 'objeto',
+    # retratos
+    'retrato_pai': 'retrato', 'retrato_miguel': 'retrato', 'retrato_vitoria': 'retrato', 'retrato_natasha': 'retrato',
+    # caixa azul
+    'caixa_tampa': 'quadrado', 'caixa_base': 'quadrado', 'caixa_aberta': 'quadrado', 'caixa_centro': 'quadrado',
+    'caixa_anel_1': 'anel', 'caixa_anel_2': 'anel', 'caixa_anel_3': 'anel',
+    # símbolos dos anéis
+    'simb_lua': 'icone', 'simb_sol': 'icone', 'simb_estrela': 'icone', 'simb_olho': 'icone',
+    'simb_chave': 'icone', 'simb_torre': 'icone', 'simb_onda': 'icone', 'simb_folha': 'icone',
+    # itens
+    'item_chave': 'icone', 'item_lanterna': 'icone', 'item_cristal': 'icone',
+    'item_pergaminho': 'icone', 'item_engrenagem': 'icone',
+}
+
+
+def achar_original(nome):
+    for ext in ('.png', '.webp', '.jpg', '.jpeg', '.PNG', '.WEBP', '.JPG'):
+        p = os.path.join(ENTRADA, nome + ext)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def tem_transparencia(im):
+    if im.mode != 'RGBA':
+        return False
+    a = im.getchannel('A')
+    return a.getextrema()[0] < 250
+
+
+def tirar_fundo(im, tolerancia=38):
+    im = im.convert('RGBA')
+    if tem_transparencia(im):
+        return im
+    w, h = im.size
+    px = im.load()
+    borda = [px[x, 0][:3] for x in range(0, w, 4)] + [px[x, h - 1][:3] for x in range(0, w, 4)] + \
+            [px[0, y][:3] for y in range(0, h, 4)] + [px[w - 1, y][:3] for y in range(0, h, 4)]
+    # cor de fundo: a mais comum na borda (arredondada, para juntar tons parecidos)
+    fundo = Counter(tuple(c // 8 * 8 for c in cor) for cor in borda).most_common(1)[0][0]
+
+    def perto(c):
+        return sum(abs(c[i] - fundo[i]) for i in range(3)) <= tolerancia * 3
+
+    visto = bytearray(w * h)
+    fila = deque()
+    for x in range(w):
+        fila.append((x, 0)); fila.append((x, h - 1))
+    for y in range(h):
+        fila.append((0, y)); fila.append((w - 1, y))
+    while fila:
+        x, y = fila.popleft()
+        i = y * w + x
+        if visto[i]:
+            continue
+        visto[i] = 1
+        c = px[x, y]
+        if not perto(c):
+            continue
+        px[x, y] = (c[0], c[1], c[2], 0)
+        if x > 0: fila.append((x - 1, y))
+        if x < w - 1: fila.append((x + 1, y))
+        if y > 0: fila.append((x, y - 1))
+        if y < h - 1: fila.append((x, y + 1))
+    return im
+
+
+def recortar(im):
+    caixa = im.getchannel('A').point(lambda a: 255 if a > 16 else 0).getbbox()
+    return im.crop(caixa) if caixa else im
+
+
+def no_quadro(im, lado, diametro=None):
+    """Centraliza im num quadro lado x lado. diametro: fração do lado para o maior lado de im."""
+    alvo = int(lado * (diametro or 0.96))
+    esc = alvo / max(im.size)
+    im = im.resize((max(1, round(im.width * esc)), max(1, round(im.height * esc))), Image.LANCZOS)
+    q = Image.new('RGBA', (lado, lado), (0, 0, 0, 0))
+    q.paste(im, ((lado - im.width) // 2, (lado - im.height) // 2), im)
+    return q
+
+
+def preparar(nome, tipo, origem):
+    im = Image.open(origem)
+    if tipo == 'cena':
+        im = im.convert('RGB')
+        w, h = im.size
+        if w / h > 16 / 9:
+            nw = round(h * 16 / 9); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+        else:
+            nh = round(w * 9 / 16); im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+        return im.resize((1920, 1080), Image.LANCZOS)
+    if tipo == 'retrato':
+        im = im.convert('RGBA')
+        w, h = im.size
+        lado = min(w, h)
+        top = max(0, int((h - lado) * 0.25))
+        im = im.crop(((w - lado) // 2, top, (w - lado) // 2 + lado, top + lado))
+        return im.resize((512, 512), Image.LANCZOS)
+    im = recortar(tirar_fundo(im))
+    if tipo == 'objeto':
+        esc = min(1, 900 / max(im.size))
+        return im.resize((round(im.width * esc), round(im.height * esc)), Image.LANCZOS)
+    if tipo == 'anel':
+        q = no_quadro(im, 1000, ANEL_FAIXA[nome][1])
+        coroa = Image.new('L', q.size, 0)
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(coroa)
+        ri, re_ = ANEL_FAIXA[nome][0] * 500 - 2, ANEL_FAIXA[nome][1] * 500 + 2
+        d.ellipse((500 - re_, 500 - re_, 500 + re_, 500 + re_), fill=255)
+        d.ellipse((500 - ri, 500 - ri, 500 + ri, 500 + ri), fill=0)
+        a = Image.composite(q.getchannel('A'), Image.new('L', q.size, 0), coroa)
+        q.putalpha(a)
+        return q
+    if tipo == 'quadrado':
+        return no_quadro(im, 1000, 0.98)
+    if tipo == 'icone':
+        return no_quadro(im, 256, 0.9)
+    raise ValueError(tipo)
+
+
+def escrever_lista():
+    prontas = {}
+    for nome in sorted(LISTA):
+        p = os.path.join(SAIDA, nome + '.webp')
+        if os.path.exists(p):
+            prontas[nome] = nome + '.webp?v=' + str(int(os.path.getmtime(p)))
+    with open(LISTA_JS, 'w', encoding='utf-8') as f:
+        f.write('/* Gerado por ferramentas/preparar_arte.py: artes prontas em arte/. Vazio = tudo provisório. */\n')
+        f.write('window.ARTE_LISTA = ' + json.dumps(prontas, indent=1, ensure_ascii=False) + ';\n')
+    return prontas
+
+
+def main():
+    os.makedirs(SAIDA, exist_ok=True)
+    pedidos = sys.argv[1:] or sorted(LISTA)
+    for nome in pedidos:
+        if nome not in LISTA:
+            print('  ?  ' + nome + ': não está na LISTA (veja PROMPTS_ARTE.md)')
+            continue
+        origem = achar_original(nome)
+        if not origem:
+            if sys.argv[1:]:
+                print('  -  ' + nome + ': não achei em arte_nova/')
+            continue
+        im = preparar(nome, LISTA[nome], origem)
+        destino = os.path.join(SAIDA, nome + '.webp')
+        im.save(destino, 'WEBP', quality=86, method=6)
+        print('  ok ' + nome + ' (' + LISTA[nome] + ') ' + str(im.size[0]) + 'x' + str(im.size[1]))
+    prontas = escrever_lista()
+    print(str(len(prontas)) + ' de ' + str(len(LISTA)) + ' artes prontas; o resto continua provisório.')
+
+
+if __name__ == '__main__':
+    main()
