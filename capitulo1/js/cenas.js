@@ -15,8 +15,8 @@
 window.CENAS = {
   ordem: ['chegada', 'fachada', 'jantar', 'carta', 'caixa', 'corredor'],
 
-  chegada: { camadas: [{ arte: 'cena_chegada' }], areas: [] },
-  fachada: { camadas: [{ arte: 'cena_fachada' }], areas: [] },
+  chegada: { camadas: [{ arte: 'cena_chegada' }], areas: [{ id: 'torre', acao: 'olhar:torre', x: 68, y: 2, l: 15, a: 38 }] },
+  fachada: { camadas: [{ arte: 'cena_fachada' }], areas: [{ id: 'porta', acao: 'olhar:entrada', x: 29, y: 44, l: 10, a: 21 }] },
 
   jantar: {
     camadas: [
@@ -33,9 +33,9 @@ window.CENAS = {
     ]
   },
 
-  carta: { camadas: [{ arte: 'cena_carta' }], areas: [] },
-  caixa: { camadas: [{ arte: 'cena_caixa' }], areas: [{ id: 'caixa', acao: 'desafio:caixa', x: 30, y: 20, l: 40, a: 60 }] },
-  corredor: { camadas: [{ arte: 'cena_corredor' }], areas: [] }
+  carta: { camadas: [{ arte: 'cena_carta' }], areas: [{ id: 'carta', acao: 'embreve:carta', x: 22, y: 22, l: 64, a: 66 }] },
+  caixa: { camadas: [{ arte: 'cena_caixa' }], areas: [{ id: 'caixa', acao: 'desafio:caixa', x: 27, y: 18, l: 50, a: 54 }] },
+  corredor: { camadas: [{ arte: 'cena_corredor' }], areas: [{ id: 'porta', acao: 'olhar:porta', x: 49, y: 33, l: 10, a: 32 }] }
 };
 
 // Desafios que existem no capítulo (os outros entram nas próximas fases).

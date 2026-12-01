@@ -33,7 +33,8 @@
       b.dataset.area = a.id;
       b.style.left = a.x + '%'; b.style.top = a.y + '%';
       b.style.width = a.l + '%'; b.style.height = a.a + '%';
-      var nome = (TEXTOS.objetos[a.id] && TEXTOS.objetos[a.id].nome) || a.id;
+      var alvo = a.acao.split(':')[1];
+      var nome = (TEXTOS.objetos[alvo] && TEXTOS.objetos[alvo].nome) || (TEXTOS.objetos[a.id] && TEXTOS.objetos[a.id].nome) || a.id;
       b.setAttribute('aria-label', nome);
       var r = el('span', 'cena-rotulo'); r.textContent = nome;
       b.appendChild(r);

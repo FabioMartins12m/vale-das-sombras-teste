@@ -58,6 +58,32 @@ LISTA = {
 }
 
 
+# Folhas com várias peças em grade (colunas x linhas), lidas da esquerda para a
+# direita e de cima para baixo. Cada pedaço vira um original em arte_nova/.
+FOLHAS = {
+    'simbolos_folha': (4, 2, ['simb_lua', 'simb_sol', 'simb_estrela', 'simb_olho',
+                              'simb_chave', 'simb_torre', 'simb_onda', 'simb_folha']),
+    'itens_folha': (3, 2, ['item_chave', 'item_lanterna', 'item_cristal',
+                           'item_pergaminho', 'item_engrenagem']),
+}
+
+
+def separar_folhas():
+    for folha, (cols, lins, nomes) in FOLHAS.items():
+        origem = achar_original(folha)
+        if not origem:
+            continue
+        im = Image.open(origem).convert('RGBA')
+        w, h = im.width / cols, im.height / lins
+        for i, nome in enumerate(nomes):
+            c, l = i % cols, i // cols
+            # margem de 3% para não pegar pedaço do vizinho
+            m = 0.03
+            pedaco = im.crop((int((c + m) * w), int((l + m) * h), int((c + 1 - m) * w), int((l + 1 - m) * h)))
+            pedaco.save(os.path.join(ENTRADA, nome + '.png'))
+        print('  ok ' + folha + ': separada em ' + str(len(nomes)) + ' peças')
+
+
 def achar_original(nome):
     for ext in ('.png', '.webp', '.jpg', '.jpeg', '.PNG', '.WEBP', '.JPG'):
         p = os.path.join(ENTRADA, nome + ext)
@@ -178,6 +204,7 @@ def escrever_lista():
 
 def main():
     os.makedirs(SAIDA, exist_ok=True)
+    separar_folhas()
     pedidos = sys.argv[1:] or sorted(LISTA)
     for nome in pedidos:
         if nome not in LISTA:

@@ -43,7 +43,7 @@ window.TEXTOS = {
     },
     caixa: {
       nome: 'A caixa azul',
-      texto: 'Uma pequena caixa azul, com anéis de metal ao redor da tampa.'
+      texto: 'Uma pequena caixa azul com cantoneiras de latão. Na frente, uma fechadura redonda cercada por três anéis.'
     },
     corredor: {
       nome: 'Corredor',
@@ -53,6 +53,18 @@ window.TEXTOS = {
 
   // ---------- objetos tocáveis (o que aparece ao tocar) ----------
   objetos: {
+    torre: {
+      nome: 'Torre do Relógio',
+      texto: 'Os ponteiros estão parados. Dizem na vila que não andam há 37 anos.'
+    },
+    entrada: {
+      nome: 'Porta da casa',
+      texto: 'A porta de madeira está encostada. Lá dentro, luz de vela.'
+    },
+    porta: {
+      nome: 'Porta fechada',
+      texto: 'A porta no fim do corredor está fechada.'
+    },
     carta: {
       nome: 'Carta',
       texto: 'Um envelope com o seu nome de família. O papel é antigo, a tinta ainda escura.',
@@ -60,7 +72,7 @@ window.TEXTOS = {
     },
     caixa: {
       nome: 'Caixa azul',
-      texto: 'Pequena, pesada para o tamanho. Três anéis cercam a tampa.'
+      texto: 'Pequena, pesada para o tamanho. Três anéis de latão cercam a fechadura da frente.'
     },
     foto: {
       nome: 'Porta-retratos',
@@ -76,7 +88,7 @@ window.TEXTOS = {
   // ---------- desafio: Caixa Azul ----------
   caixa: {
     titulo: 'A caixa azul',
-    instrucao: 'Gire os três anéis até que os símbolos certos fiquem embaixo da seta dourada. Depois, tente abrir.',
+    instrucao: 'Gire os três anéis da fechadura até que os símbolos certos fiquem na janela dourada, embaixo da seta. Depois, tente abrir.',
     virar: 'Virar a caixa',
     desvirar: 'Voltar à tampa',
     base: 'Embaixo da caixa há uma marca gravada, gasta pelo tempo.',
@@ -86,7 +98,7 @@ window.TEXTOS = {
       if (certos === 1) return 'Um estalo baixo... 1 de 3 anéis está no lugar.';
       return 'Dois estalos... 2 de 3 anéis estão no lugar.';
     },
-    abriu: 'Clique! A tampa se solta.',
+    abriu: 'Clique! A fechadura cede e a tampa se solta.',
     // O que há dentro: um objeto, não uma explicação.
     dentro: 'Dentro, sobre um forro de veludo gasto, há uma pequena engrenagem de latão e um pedaço de papel dobrado com um único desenho: o mostrador de um relógio sem ponteiros.',
     dicas: [

@@ -1,131 +1,112 @@
-# Prompts de arte — Capítulo 1 (Fase 1)
+# Prompts de arte — Capítulo 1
 
-Gere cada imagem no ChatGPT e salve em `capitulo1/arte_nova/` com o **nome exato** da
-lista (ex.: `caixa_anel_1.png`). Depois rode:
+Salve cada imagem em `capitulo1/arte_nova/` com o **nome exato** (ex.: `cena_jantar.png`)
+e rode `python3 capitulo1/ferramentas/preparar_arte.py`. O script corta, tira o fundo,
+encaixa no tamanho certo e liga no jogo. O que ainda não chegou continua provisório.
 
-```
-python3 capitulo1/ferramentas/preparar_arte.py
-```
+## Já no jogo
 
-O script corta, tira o fundo, encaixa no tamanho certo e liga a imagem no jogo. Imagem
-que ainda não chegou continua com o desenho provisório; nada quebra.
+| Nome | De onde veio |
+|---|---|
+| `cena_chegada` | vilarejo e Torre do Relógio |
+| `cena_fachada` | casa de Augusto com o portão |
+| `cena_corredor` | corredor com a porta fechada no fim |
+| `cena_carta` | close da carta com lacre |
+| `cena_caixa` | close da caixa azul (esta é a **caixa oficial**: fechadura redonda na frente) |
+| `retrato_pai`, `_miguel`, `_vitoria`, `_natasha` | recortados do painel de referência (servem; versões avulsas melhorariam a nitidez) |
+
+Painéis e a caixa de engrenagens marrom ficaram em `referencia/` (só referência: têm texto
+gravado ou não combinam com a caixa oficial).
 
 ## Regras para todas
 
-1. **Cole o ESTILO (abaixo) no começo de cada pedido** e, se puder, anexe a imagem de
-   referência visual e uma arte já aprovada, para manter a mesma mão.
+1. **Cole o ESTILO no começo de cada pedido** e anexe a imagem indicada, para manter a mesma casa e a mesma caixa.
 2. **Nenhuma letra, número ou palavra dentro da imagem.** Todo texto do jogo é HTML.
-3. Objetos, símbolos e itens: **um objeto só, centralizado, fundo transparente** (ou, se
-   não der, fundo **branco liso** sem sombra no chão). Nada encostando na borda.
-4. Vistos **de frente e de cima** quando o pedido disser: o jogo gira algumas peças.
-5. Retratos: personagens **inventados**, no estilo do jogo. **Não use fotos dos seus
-   filhos** para gerar os retratos (é dado pessoal de criança indo para um serviço de fora).
+3. Peças soltas: **fundo transparente** (se não der, branco liso, sem sombra no chão), nada encostando na borda.
+4. Os símbolos e textos da arte **não decidem nada**: a resposta do enigma é do jogo.
 
-## ESTILO (colar no começo de cada pedido)
-
+**ESTILO**
 > Ilustração digital pintada, fantasia sombria para família, no estilo de jogos de
 > investigação e objetos escondidos. Noite, azul-marinho profundo, detalhes em dourado
-> envelhecido, luz quente de vela contrastando com o azul. Texturas ricas (madeira, latão,
-> veludo, papel antigo), cantos escuros, atmosfera de mistério sem sustos, sem sangue, sem
-> violência. Sem nenhum texto, letra ou número na imagem.
+> envelhecido, luz quente de vela contrastando com o azul, madeira envelhecida, latão,
+> veludo bordô, papel antigo. Mistério sem sustos, sem sangue. Sem nenhum texto, letra ou
+> número na imagem.
 
----
+## 1. `cena_jantar` · 16:9 (anexar a imagem do corredor)
+> [ESTILO] Sala de jantar da mesma casa da imagem anexada, à noite, vista de frente, um
+> pouco de cima. Mesa comprida no centro com toalha bordô, pratos e talheres postos para
+> visitas, três castiçais acesos. À esquerda, um aparador de madeira encostado na parede,
+> com o tampo vazio. Ao fundo, uma janela alta com a lua e, ao longe, a Torre do Relógio.
+> À direita, a entrada escura de um corredor. A casa está vazia e silenciosa. Não desenhe
+> carta, caixa nem porta-retratos. Deixe espaço livre na mesa, no centro e um pouco à
+> direita do centro.
 
-## Lote 1 — Caixa azul (prioridade: é o primeiro minigame)
+## 2. `obj_caixa` · quadrada (anexar a imagem da caixa azul)
+> [ESTILO] A mesma pequena caixa azul da imagem anexada, com as cantoneiras de latão e a
+> fechadura redonda na frente, sozinha, vista de três quartos e um pouco de cima, como se
+> estivesse sobre uma mesa. Fundo transparente.
 
-O jogo monta a caixa em camadas: tampa embaixo, três anéis soltos por cima (que giram) e
-os símbolos colocados pelo código nos encaixes. Por isso os anéis vêm **sem símbolos**.
+## 3. `obj_carta` · quadrada
+> [ESTILO] Um envelope antigo levemente amassado, fechado com lacre de cera vermelha,
+> visto de cima em ângulo, sozinho. Fundo transparente.
 
-**`caixa_tampa`** · quadrada, 1:1
-> [ESTILO] Tampa de uma pequena caixa de madeira laqueada em azul profundo, vista
-> exatamente de cima, quadrada, ocupando a imagem inteira, cantos com cantoneiras de latão
-> dourado, borda dourada ornamentada. O centro da tampa é liso e escuro (lá vão peças
-> separadas). Iluminação de vela vinda de cima à esquerda. Fundo transparente.
+## 4. `obj_foto` · retrato
+> [ESTILO] Um porta-retratos antigo de moldura dourada, em pé, com o vidro rachado num
+> canto; a foto dentro é escura e indistinta, só silhuetas. Fundo transparente.
 
-**`caixa_anel_1`** · quadrada, 1:1 (anel de fora)
-> [ESTILO] Um anel circular de latão e esmalte azul-escuro, visto exatamente de cima,
-> perfeitamente redondo e centralizado, como uma peça de cofre antigo. O anel é largo: o
-> furo do meio tem cerca de 3/4 do diâmetro externo. Sobre a faixa do anel, 8 encaixes
-> redondos vazios, igualmente espaçados (um no topo, um embaixo, um em cada lado e quatro
-> nas diagonais). Sem símbolos, sem desenhos dentro dos encaixes. Furo do meio vazio. Fundo
-> transparente.
+## 5. `caixa_tampa` · quadrada, 1:1 (anexar a imagem da caixa azul)
+> [ESTILO] A frente da mesma caixa azul da imagem anexada, vista exatamente de frente,
+> reta, sem perspectiva, ocupando a imagem inteira, com as cantoneiras de latão nos quatro
+> cantos. No centro, um grande círculo vazio e liso, quase da largura da frente, sem
+> fechadura e sem desenhos (lá o jogo encaixa as peças). Fundo transparente.
 
-**`caixa_anel_2`** · quadrada, 1:1 (anel do meio)
+## 6. `caixa_anel_1` · quadrada, 1:1
+> [ESTILO] Um anel circular de latão envelhecido e esmalte azul-escuro, visto exatamente
+> de frente, perfeitamente redondo e centralizado, como peça de uma fechadura antiga. O
+> anel é largo: o furo do meio tem cerca de 3/4 do diâmetro externo. Sobre a faixa do anel,
+> 8 encaixes redondos vazios, igualmente espaçados (um em cima, um embaixo, um de cada lado
+> e quatro nas diagonais). Sem símbolos, encaixes vazios, furo do meio vazio. Fundo transparente.
+
+## 7. `caixa_anel_2` · quadrada, 1:1
 > Igual ao anterior, mesma peça e mesmo material, mas o furo do meio tem cerca de 2/3 do
 > diâmetro externo. 8 encaixes vazios igualmente espaçados. Fundo transparente.
 
-**`caixa_anel_3`** · quadrada, 1:1 (anel de dentro)
-> Igual aos anteriores, menor e mais grosso: o furo do meio tem cerca de metade do diâmetro
-> externo. 8 encaixes vazios igualmente espaçados. Fundo transparente.
+## 8. `caixa_anel_3` · quadrada, 1:1
+> Igual aos anteriores, menor: o furo do meio tem cerca de metade do diâmetro externo.
+> 8 encaixes vazios igualmente espaçados. Fundo transparente.
 
-**`caixa_centro`** · quadrada, 1:1
-> [ESTILO] Botão central redondo de latão polido, com um pequeno cristal azul no meio,
-> visto de cima, centralizado. Fundo transparente.
+## 9. `caixa_centro` · quadrada, 1:1 (anexar a imagem da caixa azul)
+> [ESTILO] O medalhão redondo de latão do centro da fechadura da imagem anexada, com o
+> símbolo de três voltas em relevo, visto exatamente de frente, centralizado. Fundo transparente.
 
-**`caixa_base`** · quadrada, 1:1
+## 10. `caixa_base` · quadrada, 1:1
 > [ESTILO] O fundo da mesma caixa azul, visto de baixo: madeira azul gasta e arranhada,
-> borda de latão, manchas de tempo. O centro tem uma área mais clara e lisa, gasta, como se
-> algo tivesse sido gravado ali (o jogo desenha a marca por cima). Sem símbolos. Fundo
-> transparente.
+> borda de latão, manchas de tempo. No centro, uma área mais clara e lisa, gasta, como se
+> algo tivesse sido gravado ali. Sem símbolos. Fundo transparente.
 
-**`caixa_aberta`** · quadrada, 1:1
+## 11. `caixa_aberta` · quadrada, 1:1
 > [ESTILO] A mesma caixa azul aberta, vista de cima: interior forrado de veludo bordô
 > gasto. Dentro, uma pequena engrenagem de latão e um papel dobrado com o desenho de um
 > mostrador de relógio sem ponteiros. Fundo transparente.
 
-**Símbolos dos anéis** · quadrada, 1:1, cada um num pedido (ou peça os 8 numa folha e
-recorte cada um; nomes `simb_lua`, `simb_sol`, `simb_estrela`, `simb_olho`, `simb_chave`,
-`simb_torre`, `simb_onda`, `simb_folha`)
-> [ESTILO] Um símbolo gravado em relevo de latão dourado envelhecido: **uma lua crescente**
-> (troque por: um sol, uma estrela de cinco pontas, um olho aberto, uma chave antiga, uma
-> torre de relógio, duas ondas, uma folha). Silhueta simples e bem legível de longe, de
-> frente, centralizado, sem moldura e sem fundo. Fundo transparente.
+## 12. `simbolos_folha` · paisagem 2:1
+> [ESTILO] Uma folha com 8 símbolos de latão dourado envelhecido em relevo, organizados
+> numa grade de 4 colunas e 2 linhas, bem separados, cada um centralizado no seu espaço,
+> nesta ordem: em cima, uma lua crescente, um sol, uma estrela de cinco pontas, um olho
+> aberto; embaixo, uma chave antiga, uma torre de relógio, duas ondas, uma folha.
+> Silhuetas simples e bem legíveis de longe, de frente, sem moldura. Fundo transparente.
 
-## Lote 2 — Sala de jantar (cena com camadas)
+## 13. `itens_folha` · paisagem 3:2
+> [ESTILO] Uma folha com 5 objetos de inventário de RPG, numa grade de 3 colunas e
+> 2 linhas, bem separados, cada um centralizado no seu espaço, nesta ordem: em cima, uma
+> chave antiga de ferro, uma lanterna de mão antiga acesa, um cristal azul que brilha de
+> leve; embaixo, um pergaminho enrolado com barbante, uma pequena engrenagem de latão; o
+> último espaço fica vazio. Fundo transparente.
 
-A cena é o **fundo sem os objetos tocáveis**; a carta, a caixa e o porta-retratos vêm
-separados e o jogo põe por cima (assim eles podem brilhar, sumir quando pegos, etc.).
+## Opcional: retratos avulsos (`retrato_pai`, `retrato_miguel`, `retrato_vitoria`, `retrato_natasha`)
+Os recortes do painel já funcionam. Se quiser mais nitidez, peça cada um separado, anexando o
+painel: "o mesmo personagem da imagem anexada, retrato de busto, de frente, quadrado, fundo
+azul-marinho escuro liso, sem moldura e sem nome".
 
-**`cena_jantar`** · paisagem 16:9
-> [ESTILO] Sala de jantar de uma casa antiga de vilarejo, à noite, vista de frente, um
-> pouco de cima. Mesa comprida no centro com toalha bordô, pratos e talheres postos para
-> visitas, três castiçais acesos. À esquerda, um aparador de madeira encostado na parede
-> (vazio em cima). Ao fundo, janela alta com a lua. À direita, a entrada escura de um
-> corredor. A casa está vazia, silenciosa. **Não desenhe carta, caixa nem porta-retratos.**
-> Deixe espaço livre na mesa, no centro e um pouco à direita do centro.
-
-**`obj_carta`** · retrato ou quadrada
-> [ESTILO] Um envelope antigo, levemente amassado, com lacre de cera vermelha, visto de
-> cima em ângulo, como se estivesse sobre a mesa. Fundo transparente.
-
-**`obj_caixa`** · quadrada
-> [ESTILO] A pequena caixa azul laqueada com cantoneiras de latão e três anéis na tampa,
-> vista de cima em ângulo de três quartos, sobre a mesa. Fundo transparente.
-
-**`obj_foto`** · retrato
-> [ESTILO] Um porta-retratos antigo de moldura dourada, em pé, com o vidro rachado num
-> canto; a foto dentro é escura e indistinta (só silhuetas). Fundo transparente.
-
-Depois que a cena chegar, abra o jogo com `?editar=1` e ajuste as áreas de toque em cima
-dos objetos (arrastar e puxar o canto); o botão "Copiar" dá o trecho para `js/cenas.js`.
-
-## Lote 3 — Retratos (para a TV e os celulares)
-
-Quadrados, busto, de frente, fundo escuro azul liso (o jogo recorta em círculo).
-`retrato_pai`, `retrato_miguel`, `retrato_vitoria`, `retrato_natasha`.
-> [ESTILO] Retrato de busto de um personagem de RPG de fantasia: [descreva o personagem:
-> idade aparente, roupa de viagem, um detalhe marcante]. Olhar curioso e corajoso, luz de
-> vela de um lado. Fundo azul-marinho escuro liso.
-
-## Lote 4 — Outras cenas e itens
-
-`cena_chegada` (vila à noite, a Torre do Relógio com os ponteiros parados dominando a
-praça), `cena_fachada` (a casa de Augusto, janelas escuras, porta encostada),
-`cena_carta` (close da carta aberta sobre a mesa, linhas manuscritas ilegíveis),
-`cena_caixa` (close da caixa azul sobre a toalha), `cena_corredor` (corredor estreito com
-uma porta fechada no fim), todas 16:9 com o ESTILO.
-
-Itens, quadrados, fundo transparente: `item_chave` (chave antiga de ferro),
-`item_lanterna` (lanterna de mão antiga), `item_cristal` (cristal azul que brilha de leve),
-`item_pergaminho` (pergaminho enrolado com barbante), `item_engrenagem` (pequena
-engrenagem de latão).
+Depois que a `cena_jantar` chegar, abra o jogo com `?editar=1` e ajuste as áreas de toque
+em cima dos objetos (arrastar e puxar o canto); o botão "Copiar" dá o trecho para `js/cenas.js`.

@@ -157,7 +157,10 @@
       if (acao[0] === 'desafio') {
         abaMestre = 'desafios'; desenharTV();
         aviso('Para alguém jogar "' + nomeDesafio(acao[1]) + '", envie pelo painel ao lado. Os jogadores também acham tocando no celular.');
-      } else if (TEXTOS.objetos[area.id]) aviso(TEXTOS.objetos[area.id].texto);
+      } else {
+        var ob = TEXTOS.objetos[acao[1]] || TEXTOS.objetos[area.id];
+        if (ob) aviso(ob.texto);
+      }
     });
     var c = TEXTOS.cenas[st.cena] || { nome: st.cena, texto: '' };
     $('tvCenaNome').textContent = c.nome;
@@ -451,7 +454,7 @@
 
   function tocarArea(area) {
     var p = area.acao.split(':'), tipo = p[0], alvo = p[1];
-    var o = TEXTOS.objetos[area.id] || {};
+    var o = TEXTOS.objetos[alvo] || TEXTOS.objetos[area.id] || {};
     if (tipo === 'desafio') abrirDesafio(alvo);
     else if (tipo === 'olhar') folha(o.nome, o.texto);
     else if (tipo === 'ir') folha(o.nome, o.aviso || o.texto);
