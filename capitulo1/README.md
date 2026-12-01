@@ -73,6 +73,6 @@ teste/real.js             modo online contra o Supabase de verdade (sala de test
 
 ## Arte
 
-Já são do ChatGPT: as seis cenas, carta, caixa e porta-retratos da sala, a frente da caixa,
-o disco e os retratos. Ainda provisórios: os 8 símbolos, o fundo e a caixa aberta, os ícones
-da mochila, as peças do relógio e o papel da carta (ver `PROMPTS_ARTE.md`).
+Já são do ChatGPT: as seis cenas, carta, caixa e porta-retratos da sala, a frente, o fundo e
+a caixa aberta, o disco, os 8 símbolos, os ícones da mochila e os retratos. Ainda
+provisórios: as peças do relógio e o papel da carta (ver `PROMPTS_ARTE.md`).

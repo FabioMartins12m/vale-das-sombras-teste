@@ -21,12 +21,23 @@ alto). O minigame começa exatamente assim e a resposta é outra. A caixa de fec
 
 Painéis e a caixa de engrenagens marrom ficaram em `referencia/` (só referência).
 
-## O que falta (por ordem de importância)
+Também já no jogo (lote 2): `simbolos_folha` (os 8 símbolos), `itens_folha` (5 ícones da
+mochila), `caixa_base` e `caixa_aberta`.
 
-1. `simbolos_folha` (os 8 símbolos dos discos: hoje são desenho provisório)
-2. `caixa_base` (o fundo da caixa, onde aparece a marca)
-3. `caixa_aberta` (a caixa aberta com a engrenagem e o papel)
-4. `itens_folha` (os ícones da mochila)
+## O que falta
+
+Só as peças do **relógio de bolso** (hoje desenho provisório):
+
+1. `relogio_fundo` · quadrada: o relógio de bolso aberto, visto de frente, só a caixa de
+   latão e a placa escura de dentro, **sem engrenagens** (o jogo põe por cima), com alguns
+   rubis. Fundo transparente.
+2. `relogio_face` · quadrada: o mostrador do relógio, de frente, com os números, **sem
+   ponteiros** (o jogo desenha os ponteiros). Fundo transparente.
+3. `eng_grande`, `eng_media`, `eng_pequena`, `eng_quebrada`, `eng_manivela` · quadradas:
+   engrenagens de latão vistas de frente, centralizadas, fundo transparente. A grande com
+   16 dentes, a média com 12, a pequena com 9, a manivela com 8 e mais escura; a
+   **quebrada é igual à média, mas com três dentes seguidos faltando e uma rachadura**
+   (tem que dar para ver a diferença de longe).
 
 ## Regras para todas
 
@@ -41,30 +52,6 @@ Painéis e a caixa de engrenagens marrom ficaram em `referencia/` (só referênc
 > envelhecido, luz quente de vela contrastando com o azul, madeira envelhecida, latão,
 > veludo bordô, papel antigo. Mistério sem sustos, sem sangue. Sem nenhum texto, letra ou
 > número na imagem.
-
-## `caixa_base` · quadrada, 1:1
-> [ESTILO] O fundo da mesma caixa azul de três discos (anexar a imagem dela), visto de baixo: madeira azul gasta e arranhada,
-> borda de latão, manchas de tempo. No centro, uma área mais clara e lisa, gasta, como se
-> algo tivesse sido gravado ali. Sem símbolos. Fundo transparente.
-
-## `caixa_aberta` · quadrada, 1:1
-> [ESTILO] A mesma caixa azul de três discos (anexar a imagem dela) aberta, vista de cima: interior forrado de veludo bordô
-> gasto. Dentro, uma pequena engrenagem de latão e um papel dobrado com o desenho de um
-> mostrador de relógio sem ponteiros. Fundo transparente.
-
-## `simbolos_folha` · paisagem 2:1
-> [ESTILO] Uma folha com 8 símbolos de latão dourado envelhecido em relevo, organizados
-> numa grade de 4 colunas e 2 linhas, bem separados, cada um centralizado no seu espaço,
-> nesta ordem: em cima, uma lua crescente, um sol, uma estrela de cinco pontas, um olho
-> aberto; embaixo, uma chave antiga, uma torre de relógio, duas ondas, uma folha.
-> Silhuetas simples e bem legíveis de longe, de frente, sem moldura. Fundo transparente.
-
-## `itens_folha` · paisagem 3:2
-> [ESTILO] Uma folha com 5 objetos de inventário de RPG, numa grade de 3 colunas e
-> 2 linhas, bem separados, cada um centralizado no seu espaço, nesta ordem: em cima, uma
-> chave antiga de ferro, uma lanterna de mão antiga acesa, um cristal azul que brilha de
-> leve; embaixo, um pergaminho enrolado com barbante, uma pequena engrenagem de latão; o
-> último espaço fica vazio. Fundo transparente.
 
 ## Opcional: retratos avulsos (`retrato_pai`, `retrato_miguel`, `retrato_vitoria`, `retrato_natasha`)
 Os recortes do painel já funcionam. Se quiser mais nitidez, peça cada um separado, anexando o

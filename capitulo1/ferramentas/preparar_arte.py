@@ -70,6 +70,46 @@ FOLHAS = {
 }
 
 
+def so_o_maior(im):
+    """Apaga o que estiver solto longe do objeto principal (fiapo do vizinho na grade)."""
+    if im.mode != 'RGBA' or not tem_transparencia(im):
+        return im
+    passo = 4
+    w, h = im.width // passo, im.height // passo
+    a = im.getchannel('A').resize((w, h))
+    px = a.load()
+    rotulo = [[0] * w for _ in range(h)]
+    tamanhos = {}
+    n = 0
+    for y in range(h):
+        for x in range(w):
+            if px[x, y] > 40 and not rotulo[y][x]:
+                n += 1
+                fila = deque([(x, y)]); rotulo[y][x] = n; t = 0
+                while fila:
+                    cx, cy = fila.popleft(); t += 1
+                    for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                        if 0 <= nx < w and 0 <= ny < h and not rotulo[ny][nx] and px[nx, ny] > 40:
+                            rotulo[ny][nx] = n; fila.append((nx, ny))
+                tamanhos[n] = t
+    if len(tamanhos) < 2:
+        return im
+    maior = max(tamanhos, key=tamanhos.get)
+    # mantém o maior e os pedaços grandes (mais de 15% dele); apaga os fiapos
+    manter = {k for k, t in tamanhos.items() if k == maior or t > 0.15 * tamanhos[maior]}
+    mascara = Image.new('L', (w, h), 0)
+    mp = mascara.load()
+    for y in range(h):
+        for x in range(w):
+            if rotulo[y][x] in manter:
+                mp[x, y] = 255
+    from PIL import ImageFilter
+    mascara = mascara.filter(ImageFilter.MaxFilter(5)).resize(im.size)
+    alfa = Image.composite(im.getchannel('A'), Image.new('L', im.size, 0), mascara)
+    im = im.copy(); im.putalpha(alfa)
+    return im
+
+
 def separar_folhas():
     for folha, (cols, lins, nomes) in FOLHAS.items():
         origem = achar_original(folha)
@@ -82,6 +122,7 @@ def separar_folhas():
             # margem de 3% para não pegar pedaço do vizinho
             m = 0.03
             pedaco = im.crop((int((c + m) * w), int((l + m) * h), int((c + 1 - m) * w), int((l + 1 - m) * h)))
+            pedaco = so_o_maior(pedaco)
             pedaco.save(os.path.join(ENTRADA, nome + '.png'))
         print('  ok ' + folha + ': separada em ' + str(len(nomes)) + ' peças')
 

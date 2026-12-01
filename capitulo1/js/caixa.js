@@ -365,6 +365,8 @@
     this.concluida = true;
     this.cubo.classList.remove('virada');
     this.cubo.classList.add('aberta');
+    var palco = this.palco;
+    setTimeout(function () { try { palco.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 50);
     this.partesJogo.forEach(function (p) { p.hidden = true; });
     var r = this.resultado;
     r.hidden = false;
