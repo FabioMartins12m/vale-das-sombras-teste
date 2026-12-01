@@ -43,7 +43,7 @@ window.TEXTOS = {
     },
     caixa: {
       nome: 'A caixa azul',
-      texto: 'Uma pequena caixa azul com cantoneiras de latão. Na frente, uma fechadura redonda cercada por três anéis.'
+      texto: 'Uma pequena caixa azul com cantoneiras de latão. Na frente, três discos de latão com símbolos.'
     },
     corredor: {
       nome: 'Corredor',
@@ -72,7 +72,7 @@ window.TEXTOS = {
     },
     caixa: {
       nome: 'Caixa azul',
-      texto: 'Pequena, pesada para o tamanho. Três anéis de latão cercam a fechadura da frente.'
+      texto: 'Pequena, pesada para o tamanho. Na frente, três discos de latão, cada um com um símbolo no alto.'
     },
     foto: {
       nome: 'Porta-retratos',
@@ -88,25 +88,25 @@ window.TEXTOS = {
   // ---------- desafio: Caixa Azul ----------
   caixa: {
     titulo: 'A caixa azul',
-    instrucao: 'Gire os três anéis da fechadura até que os símbolos certos fiquem na janela dourada, embaixo da seta. Depois, tente abrir.',
+    instrucao: 'Toque num disco para escolher e gire até o símbolo certo ficar no alto, na janela dourada. Faça isso nos três e tente abrir.',
     virar: 'Virar a caixa',
     desvirar: 'Voltar à tampa',
     base: 'Embaixo da caixa há uma marca gravada, gasta pelo tempo.',
     abrir: 'Tentar abrir',
     errou: function (certos) {
-      if (certos === 0) return 'A tampa não se mexe. Nenhum anel parece estar no lugar.';
-      if (certos === 1) return 'Um estalo baixo... 1 de 3 anéis está no lugar.';
-      return 'Dois estalos... 2 de 3 anéis estão no lugar.';
+      if (certos === 0) return 'A tampa não se mexe. Nenhum disco parece estar no lugar.';
+      if (certos === 1) return 'Um estalo baixo... 1 de 3 discos está no lugar.';
+      return 'Dois estalos... 2 de 3 discos estão no lugar.';
     },
-    abriu: 'Clique! A fechadura cede e a tampa se solta.',
+    abriu: 'Clique! Os três discos travam juntos e a tampa se solta.',
     // O que há dentro: um objeto, não uma explicação.
     dentro: 'Dentro, sobre um forro de veludo gasto, há uma pequena engrenagem de latão e um pedaço de papel dobrado com um único desenho: o mostrador de um relógio sem ponteiros.',
     dicas: [
       'A caixa tem mais de um lado. Já olhou embaixo dela?',
-      'Na marca de baixo, os pontinhos contam: um ponto é o anel de fora, dois pontos o do meio, três pontos o de dentro.',
-      'Gire o anel de fora até o símbolo de um ponto ficar sob a seta. Depois os outros.'
+      'Na marca de baixo, os pontinhos contam: um ponto é o disco da esquerda, dois pontos o do meio, três pontos o da direita.',
+      'Gire o disco da esquerda até o símbolo de um ponto ficar no alto. Depois os outros dois.'
     ],
-    resolvidoMestre: 'O mestre ajudou: os anéis giram sozinhos até o lugar certo.',
+    resolvidoMestre: 'O mestre ajudou: os discos giram sozinhos até o lugar certo.',
     jaAberta: function (quem) { return 'Esta caixa já foi aberta por ' + quem + '.'; }
   },
 

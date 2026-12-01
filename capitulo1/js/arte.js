@@ -116,19 +116,14 @@
       '<rect x="70" y="70" width="860" height="860" rx="40" fill="none" stroke="#c9973f" stroke-opacity=".5" stroke-width="4" stroke-dasharray="14 10"/>' +
       [[90, 90], [910, 90], [90, 910], [910, 910]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="26" fill="url(#ouro)"/>'; }).join(''));
   }
-  function anel(n) {
-    // n = 1 (fora), 2, 3 (dentro). Raio externo e interno em % da tampa.
-    var R = [440, 330, 220][n - 1], r = [335, 225, 118][n - 1];
-    var cores = [['#24467f', '#0f234a'], ['#2a3f73', '#121f40'], ['#2d3a66', '#141c38']][n - 1];
-    var meio = (R + r) / 2;
-    var encaixes = '';
+  // disco provisório com a mesma geometria da arte: encaixes a 0,745 do raio, furo de 0,55
+  function disco() {
+    var enc = '';
     for (var i = 0; i < 8; i++) {
-      var a = (i * 45 - 90) * Math.PI / 180;
-      encaixes += '<circle cx="' + (500 + meio * Math.cos(a)).toFixed(1) + '" cy="' + (500 + meio * Math.sin(a)).toFixed(1) + '" r="' + ((R - r) * 0.36).toFixed(1) + '" fill="#081022" stroke="#c9973f" stroke-width="3" stroke-opacity=".7"/>';
+      var ang = (i * 45 - 90) * Math.PI / 180;
+      enc += '<circle cx="' + (500 + 372 * Math.cos(ang)).toFixed(1) + '" cy="' + (500 + 372 * Math.sin(ang)).toFixed(1) + '" r="62" fill="#3a2a14" stroke="url(#ouro)" stroke-width="10"/>';
     }
-    return svg(1000, 1000, '<defs>' + OURO + '<radialGradient id="m" cx=".5" cy=".5" r=".5"><stop offset="' + (r / 500) + '" stop-color="' + cores[1] + '"/><stop offset="' + (meio / 500) + '" stop-color="' + cores[0] + '"/><stop offset="' + (R / 500) + '" stop-color="' + cores[1] + '"/></radialGradient></defs>' +
-      '<path fill-rule="evenodd" d="M' + (500 - R) + ' 500 a' + R + ' ' + R + ' 0 1 0 ' + (2 * R) + ' 0 a' + R + ' ' + R + ' 0 1 0 -' + (2 * R) + ' 0Z M' + (500 - r) + ' 500 a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0 a' + r + ' ' + r + ' 0 1 0 -' + (2 * r) + ' 0Z" fill="url(#m)" stroke="url(#ouro)" stroke-width="10"/>' +
-      encaixes);
+    return svg(1000, 1000, '<defs>' + OURO + '</defs><path fill-rule="evenodd" d="M10 500a490 490 0 1 0 980 0a490 490 0 1 0 -980 0Z M225 500a275 275 0 1 0 550 0a275 275 0 1 0 -550 0Z" fill="#17306b" stroke="url(#ouro)" stroke-width="18"/>' + enc);
   }
   function centro() {
     return svg(400, 400, '<defs>' + OURO + '</defs><circle cx="200" cy="200" r="190" fill="url(#ouro)"/><circle cx="200" cy="200" r="150" fill="#10224a"/><circle cx="200" cy="200" r="40" fill="url(#ouro)"/>');
@@ -177,7 +172,7 @@
     if (OBJ[id]) return OBJ[id]();
     var m;
     if ((m = /^retrato_(\w+)$/.exec(id))) return retrato(m[1]);
-    if ((m = /^caixa_anel_(\d)$/.exec(id))) return anel(Number(m[1]));
+    if (id === 'caixa_disco') return disco();
     if (id === 'caixa_tampa') return tampa();
     if (id === 'caixa_centro') return centro();
     if (id === 'caixa_base') return base();

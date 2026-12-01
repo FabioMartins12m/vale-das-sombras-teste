@@ -1,19 +1,21 @@
 /* Desafio: A caixa azul.
- * Três anéis com 8 símbolos. Girar (arrastando o anel ou pelos botões ◀ ▶) até o
- * símbolo certo de cada anel ficar sob a seta dourada; "Virar a caixa" mostra a
- * marca gravada embaixo, que diz quais são e em que anel.
- * Sem "perdeu": errar só diz quantos anéis estão no lugar. Dicas em degraus com o
+ * Três discos na frente da caixa, cada um com 8 símbolos nos encaixes. Girar
+ * (arrastando o disco grande ou pelos botões ◀ ▶) até o símbolo certo de cada
+ * disco ficar no alto, na janela dourada; "Virar a caixa" mostra a marca gravada
+ * embaixo, que diz quais são e em que disco (pelos pontinhos).
+ * Sem "perdeu": errar só diz quantos discos estão no lugar. Dicas em degraus com o
  * tempo, e o mestre pode liberar dica ou resolver por quem ficou preso.
  *
- * A posição dos anéis fica só neste aparelho (não vai para a TV nem para o banco).
+ * A posição dos discos fica só neste aparelho (não vai para a TV nem para o banco).
  */
 (function () {
   'use strict';
   var T = function () { return window.TEXTOS.caixa; };
   var E = function () { return window.ENIGMAS; };
-  var NOMES_ANEL = ['Anel de fora', 'Anel do meio', 'Anel de dentro'];
-  // Faixa de cada anel, em fração do raio da tampa (bate com a arte: ver PROMPTS_ARTE.md).
-  var FAIXAS = [[0.67, 0.88], [0.45, 0.66], [0.236, 0.44]];
+  var NOMES_ANEL = ['Disco da esquerda', 'Disco do meio', 'Disco da direita'];
+  // Geometria da arte caixa_disco (em fração do raio do disco): onde ficam os
+  // encaixes e o tamanho do símbolo (em % da largura do disco).
+  var ENCAIXE_R = 0.745, SIMB_TAM = 10.5;
 
   function mod(n, m) { return ((n % m) + m) % m; }
   function el(tag, cls, txt) {
@@ -43,10 +45,38 @@
     var cfg = E().caixa;
     return cfg.resposta.map(function (s, i) { return mod(-cfg.aneis[i].indexOf(s), 8); });
   }
+  // Começa como a caixa aparece na arte da cena (ENIGMAS.caixa.inicio).
   function giroInicial() {
-    var g;
+    var cfg = E().caixa, g;
+    if (cfg.inicio) {
+      g = cfg.inicio.map(function (s, i) { return mod(-cfg.aneis[i].indexOf(s), 8); });
+      if (certos(g) === 0) return g;
+    }
     do { g = [0, 1, 2].map(function () { return Math.floor(Math.random() * 8); }); } while (certos(g) > 0);
     return g;
+  }
+
+  // Um disco: a arte girando com os 8 símbolos, o medalhão parado no meio e a janela no alto.
+  function fazerDisco(i, cls) {
+    var cfg = E().caixa;
+    var d = el('div', 'cx-disco ' + (cls || ''));
+    var gira = el('div', 'cx-gira');
+    gira.appendChild(ARTE.img('caixa_disco', 'cx-disco-img'));
+    cfg.aneis[i].forEach(function (s, j) {
+      var ang = (j * 45 - 90) * Math.PI / 180;
+      var im = ARTE.img('simb_' + s, 'cx-simb');
+      im.style.left = (50 + 50 * ENCAIXE_R * Math.cos(ang)) + '%';
+      im.style.top = (50 + 50 * ENCAIXE_R * Math.sin(ang)) + '%';
+      im.style.width = SIMB_TAM + '%';
+      im.style.setProperty('--giro', (j * 45) + 'deg');
+      gira.appendChild(im);
+    });
+    d.appendChild(gira);
+    d.appendChild(ARTE.img('caixa_centro', 'cx-disco-centro'));
+    var jan = el('div', 'cx-janela');
+    jan.setAttribute('aria-hidden', 'true');
+    d.appendChild(jan);
+    return { el: d, gira: gira };
   }
 
   /* opts: { chaveLocal, concluida (texto ou null), dicasUsadas, dicasLiberadas,
@@ -85,34 +115,31 @@
     r.textContent = '';
     r.className = 'jogo-caixa';
 
+    // os três discos pequenos, como na frente da caixa: tocar escolhe qual girar
+    var trio = el('div', 'cx-trio');
+    this.minis = [];
+    for (var i = 0; i < 3; i++) {
+      (function (i) {
+        var bt = botao('cx-mini', null, 'Escolher o ' + NOMES_ANEL[i].toLowerCase());
+        var d = fazerDisco(i);
+        // no pequeno, o símbolo que está no alto aparece grande no meio (para ler de relance)
+        var topo = el('img', 'cx-mini-topo');
+        topo.alt = '';
+        d.el.appendChild(topo);
+        bt.appendChild(d.el);
+        bt.addEventListener('click', function () { if (!self.virada && !self.concluida) { self.selecionar(i); self.som.tocar('clique'); } });
+        trio.appendChild(bt);
+        self.minis.push({ bt: bt, gira: d.gira, topo: topo });
+      })(i);
+    }
+
     var palco = el('div', 'cx-palco');
     var cubo = el('div', 'cx-cubo');
-    // frente: tampa com anéis
+    // frente: a frente da caixa com o disco escolhido, grande, no círculo
     var frente = el('div', 'cx-face cx-frente');
     frente.appendChild(ARTE.img('caixa_tampa', 'cx-tampa'));
-    this.aneisEl = [];
-    for (var i = 0; i < 3; i++) {
-      var a = el('div', 'cx-anel cx-anel-' + (i + 1));
-      a.dataset.anel = i;
-      a.appendChild(ARTE.img('caixa_anel_' + (i + 1), 'cx-anel-img'));
-      var meio = (FAIXAS[i][0] + FAIXAS[i][1]) / 2;
-      var tam = (FAIXAS[i][1] - FAIXAS[i][0]) * 50 * 0.92; // % da largura da tampa
-      cfg.aneis[i].forEach(function (s, j) {
-        var ang = (j * 45 - 90) * Math.PI / 180;
-        var im = ARTE.img('simb_' + s, 'cx-simb');
-        im.style.left = (50 + 50 * meio * Math.cos(ang)) + '%';
-        im.style.top = (50 + 50 * meio * Math.sin(ang)) + '%';
-        im.style.width = tam + '%';
-        im.style.setProperty('--giro', (j * 45) + 'deg');
-        a.appendChild(im);
-      });
-      frente.appendChild(a);
-      this.aneisEl.push(a);
-    }
-    frente.appendChild(ARTE.img('caixa_centro', 'cx-centro'));
-    var seta = el('div', 'cx-seta');
-    seta.setAttribute('aria-hidden', 'true');
-    frente.appendChild(seta);
+    this.grande = el('div', 'cx-grande');
+    frente.appendChild(this.grande);
     // verso: base com a marca
     var verso = el('div', 'cx-face cx-verso');
     verso.appendChild(ARTE.img('caixa_base', 'cx-tampa'));
@@ -170,16 +197,17 @@
     this.resultado = el('div', 'cx-resultado');
     this.resultado.hidden = true;
 
+    r.appendChild(trio);
     r.appendChild(palco);
     r.appendChild(instr);
     r.appendChild(this.msg);
-    this.partesJogo = [ctr, acoes, this.caixaDica, instr];
+    this.partesJogo = [ctr, acoes, this.caixaDica, instr, trio];
     r.appendChild(ctr);
     r.appendChild(acoes);
     r.appendChild(this.caixaDica);
     r.appendChild(this.resultado);
 
-    this.ligarArrasto(frente);
+    this.ligarArrasto(this.grande);
     this.selecionar(0);
     this.desenhar(false);
     this.mostrarDicasUsadas();
@@ -197,20 +225,34 @@
   };
 
   Caixa.prototype.selecionar = function (n) {
-    this.selecionado = n;
-    this.aneisEl.forEach(function (a, i) { a.classList.toggle('ativo', i === n); });
+    if (this.selecionado !== n || !this.grandeGira) {
+      this.selecionado = n;
+      this.grande.textContent = '';
+      var d = fazerDisco(n, 'cx-disco-grande');
+      this.grande.appendChild(d.el);
+      this.grandeGira = d.gira;
+      this.grande.dataset.disco = n;
+      this.desenhar(false);
+    }
+    this.minis.forEach(function (m, i) { m.bt.classList.toggle('ativo', i === n); m.bt.setAttribute('aria-pressed', i === n ? 'true' : 'false'); });
     this.linhas.forEach(function (l, i) { l.classList.toggle('ativo', i === n); });
   };
 
   Caixa.prototype.desenhar = function (animar, extra) {
     var self = this;
-    this.aneisEl.forEach(function (a, i) {
-      a.classList.toggle('sem-anim', !animar);
-      var g = self.giros[i] * 45 + ((extra && extra.anel === i) ? extra.graus : 0);
-      a.style.transform = 'rotate(' + g + 'deg)';
-    });
+    function aplicar(g, graus) {
+      g.classList.toggle('sem-anim', !animar);
+      g.style.transform = 'rotate(' + graus + 'deg)';
+    }
     var topo = noTopo(this.giros);
-    this.palco.setAttribute('aria-label', 'Sob a seta: ' + topo.map(function (s, i) {
+    this.minis.forEach(function (m, i) {
+      aplicar(m.gira, self.giros[i] * 45);
+      var src = ARTE.src('simb_' + topo[i]);
+      if (m.topo.getAttribute('src') !== src) m.topo.src = src;
+      m.bt.setAttribute('aria-label', NOMES_ANEL[i] + ': ' + E().nomesSimbolos[topo[i]] + ' no alto. Tocar para escolher.');
+    });
+    if (this.grandeGira) aplicar(this.grandeGira, this.giros[this.selecionado] * 45 + (extra ? extra.graus : 0));
+    this.palco.setAttribute('aria-label', 'No alto: ' + topo.map(function (s, i) {
       return NOMES_ANEL[i].toLowerCase() + ', ' + E().nomesSimbolos[s];
     }).join('; '));
   };
@@ -226,27 +268,24 @@
   };
 
   // Arrastar o anel com o dedo (ou mouse): gira junto e encaixa no passo mais perto.
+  // Arrastar o disco grande com o dedo (ou mouse): gira junto e encaixa no passo mais perto.
   Caixa.prototype.ligarArrasto = function (alvo) {
     var self = this, atual = null;
     function angulo(e) {
       var r = alvo.getBoundingClientRect();
       return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
     }
-    function qualAnel(e) {
+    function noDisco(e) {
       var r = alvo.getBoundingClientRect();
       var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
       var d = Math.sqrt(dx * dx + dy * dy) / (r.width / 2);
-      for (var i = 0; i < 3; i++) if (d >= FAIXAS[i][0] - 0.04 && d <= FAIXAS[i][1] + 0.04) return i;
-      return -1;
+      return d >= 0.2 && d <= 1.05;
     }
     alvo.addEventListener('pointerdown', function (e) {
-      if (self.concluida || self.virada) return;
-      var n = qualAnel(e);
-      if (n < 0) return;
+      if (self.concluida || self.virada || !noDisco(e)) return;
       e.preventDefault();
       alvo.setPointerCapture(e.pointerId);
-      atual = { anel: n, a0: angulo(e), graus: 0, passos: 0, id: e.pointerId };
-      self.selecionar(n);
+      atual = { anel: self.selecionado, a0: angulo(e), graus: 0, id: e.pointerId };
     });
     alvo.addEventListener('pointermove', function (e) {
       if (!atual || e.pointerId !== atual.id) return;
@@ -254,10 +293,10 @@
       if (d > 180) d -= 360; if (d < -180) d += 360;
       atual.graus += d;
       atual.a0 = angulo(e);
-      // a cada 45° arrastados conta um passo (com clique), o resto fica de "sobra" visual
+      // a cada 45° arrastados conta um passo (com clique)
       while (atual.graus >= 45) { atual.graus -= 45; self.giros[atual.anel]++; self.som.tocar('clique'); }
       while (atual.graus <= -45) { atual.graus += 45; self.giros[atual.anel]--; self.som.tocar('clique'); }
-      self.desenhar(false, { anel: atual.anel, graus: atual.graus });
+      self.desenhar(false, { graus: atual.graus });
     });
     function soltar(e) {
       if (!atual || e.pointerId !== atual.id) return;
@@ -281,6 +320,7 @@
     this.msg.textContent = this.virada ? T().base : '';
     this.som.tocar('virar');
     this.viuBase = true;
+    try { this.palco.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
   };
 
   Caixa.prototype.testar = function () {

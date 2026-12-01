@@ -73,10 +73,13 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
   conferir(true, 'TV: "Miguel · Investigando: A caixa azul"');
   await miguel.screenshot({ path: path.join(FOTOS, 'caixa-360.png') });
 
-  // girar arrastando: o anel de fora, um quarto de volta
+  // começa como a arte da caixa na mesa: sol, lua e estrela no alto
+  const inicio = await miguel.$$eval('.cx-mini', bs => bs.map(b => b.getAttribute('aria-label').split(':')[1].split(' no')[0].trim()));
+  conferir(inicio.join(',') === 'Sol,Lua,Estrela', 'a caixa começa com sol, lua e estrela no alto, como na arte da mesa (' + inicio.join(', ') + ')');
+  // girar arrastando o disco grande (o da esquerda), um quarto de volta
   const antesArr = await miguel.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('vds1_caixa_'))[1]));
-  const box = await miguel.$eval('.cx-frente', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width }; });
-  const cx = box.x + box.w / 2, cy = box.y + box.w / 2, R = box.w / 2 * 0.775;
+  const box = await miguel.$eval('.cx-grande', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width }; });
+  const cx = box.x + box.w / 2, cy = box.y + box.w / 2, R = box.w / 2 * 0.7;
   await miguel.mouse.move(cx, cy - R);
   await miguel.mouse.down();
   for (let a = -90; a <= 0; a += 6) {
@@ -87,10 +90,12 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
   const depoisArr = await miguel.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('vds1_caixa_'))[1]));
   conferir(depoisArr[0] - antesArr[0] === 2 && depoisArr[1] === antesArr[1], `arrastar 90° no anel de fora gira 2 casas (${antesArr[0]} → ${depoisArr[0]})`);
 
+  await miguel.click('.cx-mini >> nth=1');
+  conferir(await miguel.getAttribute('.cx-grande', 'data-disco') === '1', 'tocar no disco pequeno do meio leva ele para o centro');
   // erro não trava
   await miguel.click('text=Tentar abrir');
   const msg1 = await miguel.textContent('.cx-msg');
-  conferir(/de 3 anéis|Nenhum anel/.test(msg1), 'erro diz quantos anéis estão certos: "' + msg1 + '"');
+  conferir(/de 3 discos|Nenhum disco/.test(msg1), 'erro diz quantos anéis estão certos: "' + msg1 + '"');
   await miguel.click('text=Tentar abrir');
   await miguel.click('text=Tentar abrir');
   conferir(await miguel.isEnabled('text=Tentar abrir'), 'pode tentar de novo quantas vezes quiser (sem bloqueio)');
@@ -118,7 +123,7 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
   const dicas = await tv.evaluate(() => TEXTOS.caixa.dicas);
   conferir(!dicas.some(d => tvTxt.includes(d.slice(0, 30))), 'TV não mostra o texto das dicas');
   const evs = await eventos();
-  conferir(!JSON.stringify(evs).match(/giro|torre|lua|olho|resposta/), 'nenhum evento leva posição de anel nem resposta');
+  conferir(!JSON.stringify(evs).match(/giro|torre|lua|olho|resposta/), 'nenhum evento leva posição de disco nem resposta');
 
   console.log('2. Miguel resolve (pelos botões)');
   const passos = await miguel.evaluate(() => {
@@ -216,7 +221,7 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
   await tv.click('.desafio-cartao .chip.pequeno:text("Natasha")');
   await tv.click('text=Resolver para Natasha');
   await natasha.waitForSelector('.cx-resultado:not([hidden])', { timeout: 6000 });
-  conferir(/mestre ajudou/.test(await natasha.textContent('.cx-msg')), 'mestre resolve: os anéis da Natasha giram sozinhos e a caixa abre');
+  conferir(/mestre ajudou/.test(await natasha.textContent('.cx-msg')), 'mestre resolve: os discos da Natasha giram sozinhos e a caixa abre');
   await tv.waitForFunction(() => /Resolvido por Natasha \(ajuda do mestre\)/.test(document.querySelector('.desafio-cartao').textContent));
   conferir(true, 'TV: "Resolvido por Natasha (ajuda do mestre)"');
   await natasha.click('.cx-resultado .btn');

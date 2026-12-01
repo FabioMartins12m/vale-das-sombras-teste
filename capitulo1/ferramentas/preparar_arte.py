@@ -10,14 +10,16 @@ Coloque os originais em capitulo1/arte_nova/ com o NOME da lista de prompts
 O que faz, conforme o tipo (tabela LISTA abaixo):
   cena     corta em 16:9 pelo centro e reduz para 1920x1080 (não tira fundo)
   objeto   tira o fundo, recorta a sobra e reduz (lado maior até 900 px)
-  anel     tira o fundo e centraliza num quadro 1000x1000 com o diâmetro
-           externo certo (o jogo gira a imagem, então o centro tem que bater)
+  tampa    tira o fundo e corta o quadrado do meio (o círculo da frente da caixa)
+  disco    tira o fundo, inclusive o furo do meio, e centraliza em 1000x1000
+           (o jogo gira a imagem, então o centro tem que bater)
   quadrado tira o fundo e centraliza num quadro 1000x1000 (tampa, base, aberta)
   retrato  corta um quadrado pelo centro-alto e reduz para 512x512
   icone    tira o fundo, recorta e centraliza num quadro 256x256
 
 Fundo: se a imagem já vem transparente, usa a transparência. Senão, apaga a cor
-da borda (a que mais aparece nos cantos) espalhando a partir das bordas.
+da borda (a que mais aparece nos cantos) espalhando a partir das bordas; se a borda
+for o xadrez cinza e branco pintado, apaga o xadrez.
 Salva em capitulo1/arte/<nome>.webp e reescreve js/arte_lista.js (o jogo só
 carrega o que está na lista; o resto continua provisório).
 """
@@ -33,10 +35,6 @@ ENTRADA = os.path.join(RAIZ, 'arte_nova')
 SAIDA = os.path.join(RAIZ, 'arte')
 LISTA_JS = os.path.join(RAIZ, 'js', 'arte_lista.js')
 
-# Faixa de cada anel (raio interno e externo, em fração do meio quadro): bate com
-# FAIXAS em js/caixa.js. A imagem é encaixada no externo e recortada nos dois raios,
-# então o furo do meio sai transparente mesmo que o ChatGPT pinte alguma coisa ali.
-ANEL_FAIXA = {'caixa_anel_1': (0.67, 0.88), 'caixa_anel_2': (0.45, 0.66), 'caixa_anel_3': (0.236, 0.44)}
 
 LISTA = {
     # cenários
@@ -46,9 +44,9 @@ LISTA = {
     'obj_carta': 'objeto', 'obj_caixa': 'objeto', 'obj_foto': 'objeto',
     # retratos
     'retrato_pai': 'retrato', 'retrato_miguel': 'retrato', 'retrato_vitoria': 'retrato', 'retrato_natasha': 'retrato',
-    # caixa azul
-    'caixa_tampa': 'quadrado', 'caixa_base': 'quadrado', 'caixa_aberta': 'quadrado', 'caixa_centro': 'quadrado',
-    'caixa_anel_1': 'anel', 'caixa_anel_2': 'anel', 'caixa_anel_3': 'anel',
+    # caixa azul: a frente com o círculo, o disco (usado nos três) e o medalhão do meio
+    'caixa_tampa': 'tampa', 'caixa_disco': 'disco', 'caixa_centro': 'quadrado',
+    'caixa_base': 'quadrado', 'caixa_aberta': 'quadrado',
     # símbolos dos anéis
     'simb_lua': 'icone', 'simb_sol': 'icone', 'simb_estrela': 'icone', 'simb_olho': 'icone',
     'simb_chave': 'icone', 'simb_torre': 'icone', 'simb_onda': 'icone', 'simb_folha': 'icone',
@@ -99,7 +97,12 @@ def tem_transparencia(im):
     return a.getextrema()[0] < 250
 
 
-def tirar_fundo(im, tolerancia=38):
+def neutro_claro(c):
+    # branco ou cinza claro sem cor: o "xadrez de transparência" que o ChatGPT às vezes pinta
+    return max(c[:3]) - min(c[:3]) <= 16 and min(c[:3]) >= 190
+
+
+def tirar_fundo(im, tolerancia=38, centro=False):
     im = im.convert('RGBA')
     if tem_transparencia(im):
         return im
@@ -107,10 +110,13 @@ def tirar_fundo(im, tolerancia=38):
     px = im.load()
     borda = [px[x, 0][:3] for x in range(0, w, 4)] + [px[x, h - 1][:3] for x in range(0, w, 4)] + \
             [px[0, y][:3] for y in range(0, h, 4)] + [px[w - 1, y][:3] for y in range(0, h, 4)]
+    xadrez = sum(1 for c in borda if neutro_claro(c)) > 0.85 * len(borda)
     # cor de fundo: a mais comum na borda (arredondada, para juntar tons parecidos)
     fundo = Counter(tuple(c // 8 * 8 for c in cor) for cor in borda).most_common(1)[0][0]
 
     def perto(c):
+        if xadrez:
+            return neutro_claro(c)
         return sum(abs(c[i] - fundo[i]) for i in range(3)) <= tolerancia * 3
 
     visto = bytearray(w * h)
@@ -119,6 +125,8 @@ def tirar_fundo(im, tolerancia=38):
         fila.append((x, 0)); fila.append((x, h - 1))
     for y in range(h):
         fila.append((0, y)); fila.append((w - 1, y))
+    if centro:
+        fila.append((w // 2, h // 2))
     while fila:
         x, y = fila.popleft()
         i = y * w + x
@@ -133,6 +141,18 @@ def tirar_fundo(im, tolerancia=38):
         if x < w - 1: fila.append((x + 1, y))
         if y > 0: fila.append((x, y - 1))
         if y < h - 1: fila.append((x, y + 1))
+    # franja: pixel claro e sem cor encostado no fundo apagado também sai
+    if xadrez:
+        apagar = []
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                c = px[x, y]
+                if c[3] and max(c[:3]) - min(c[:3]) <= 22 and min(c[:3]) >= 150 and \
+                        (px[x - 1, y][3] == 0 or px[x + 1, y][3] == 0 or px[x, y - 1][3] == 0 or px[x, y + 1][3] == 0):
+                    apagar.append((x, y))
+        for x, y in apagar:
+            c = px[x, y]
+            px[x, y] = (c[0], c[1], c[2], 0)
     return im
 
 
@@ -168,21 +188,17 @@ def preparar(nome, tipo, origem):
         top = max(0, int((h - lado) * 0.25))
         im = im.crop(((w - lado) // 2, top, (w - lado) // 2 + lado, top + lado))
         return im.resize((512, 512), Image.LANCZOS)
-    im = recortar(tirar_fundo(im))
+    im = recortar(tirar_fundo(im, centro=(tipo == 'disco')))
+    if tipo == 'tampa':
+        # frente da caixa: quadrado do tamanho da altura, pelo centro (onde está o círculo)
+        lado = min(im.size)
+        x0, y0 = (im.width - lado) // 2, (im.height - lado) // 2
+        return im.crop((x0, y0, x0 + lado, y0 + lado)).resize((1000, 1000), Image.LANCZOS)
+    if tipo == 'disco':
+        return no_quadro(im, 1000, 0.98)
     if tipo == 'objeto':
         esc = min(1, 900 / max(im.size))
         return im.resize((round(im.width * esc), round(im.height * esc)), Image.LANCZOS)
-    if tipo == 'anel':
-        q = no_quadro(im, 1000, ANEL_FAIXA[nome][1])
-        coroa = Image.new('L', q.size, 0)
-        from PIL import ImageDraw
-        d = ImageDraw.Draw(coroa)
-        ri, re_ = ANEL_FAIXA[nome][0] * 500 - 2, ANEL_FAIXA[nome][1] * 500 + 2
-        d.ellipse((500 - re_, 500 - re_, 500 + re_, 500 + re_), fill=255)
-        d.ellipse((500 - ri, 500 - ri, 500 + ri, 500 + ri), fill=0)
-        a = Image.composite(q.getchannel('A'), Image.new('L', q.size, 0), coroa)
-        q.putalpha(a)
-        return q
     if tipo == 'quadrado':
         return no_quadro(im, 1000, 0.98)
     if tipo == 'icone':

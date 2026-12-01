@@ -21,15 +21,15 @@ window.CENAS = {
   jantar: {
     camadas: [
       { arte: 'cena_jantar' },
-      { arte: 'obj_foto', x: 8, y: 30, l: 9, objeto: 'foto' },
-      { arte: 'obj_carta', x: 40, y: 64, l: 10, objeto: 'carta' },
-      { arte: 'obj_caixa', x: 56, y: 58, l: 9, objeto: 'caixa' }
+      { arte: 'obj_foto', x: 12.5, y: 31, l: 7, objeto: 'foto' },
+      { arte: 'obj_carta', x: 40, y: 63, l: 10, objeto: 'carta' },
+      { arte: 'obj_caixa', x: 56, y: 55, l: 10.5, objeto: 'caixa' }
     ],
     areas: [
-      { id: 'foto', acao: 'olhar:foto', x: 6, y: 26, l: 13, a: 24 },
-      { id: 'carta', acao: 'embreve:carta', x: 38, y: 60, l: 14, a: 16 },
-      { id: 'caixa', acao: 'desafio:caixa', x: 54, y: 52, l: 13, a: 20 },
-      { id: 'corredor', acao: 'ir:corredor', x: 80, y: 20, l: 15, a: 58 }
+      { id: 'foto', acao: 'olhar:foto', x: 11, y: 29, l: 10, a: 22 },
+      { id: 'carta', acao: 'embreve:carta', x: 38.5, y: 61, l: 13, a: 16 },
+      { id: 'caixa', acao: 'desafio:caixa', x: 54.5, y: 52, l: 13.5, a: 19 },
+      { id: 'corredor', acao: 'ir:corredor', x: 86, y: 24, l: 13, a: 55 }
     ]
   },
 

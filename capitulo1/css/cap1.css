@@ -337,7 +337,7 @@ body.com-desafio { overflow: hidden; }
 
 /* ---------- caixa azul ---------- */
 .jogo-caixa { max-width: 560px; margin: 0 auto; padding: 14px 14px 40px; display: grid; gap: 12px; }
-.cx-palco { width: min(92vw, 50vh, 520px); aspect-ratio: 1; margin: 4px auto 0; perspective: 1400px; touch-action: none; }
+.cx-palco { scroll-margin-top: 84px; width: min(92vw, 46vh, 500px); aspect-ratio: 1; margin: 4px auto 0; perspective: 1400px; touch-action: none; }
 .cx-cubo { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.4, .1, .2, 1); }
 .cx-cubo.virada { transform: rotateY(180deg); }
 .cx-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -346,24 +346,31 @@ body.com-desafio { overflow: hidden; }
 .cx-cubo.aberta .cx-aberta-face { opacity: 1; }
 .cx-cubo.aberta .cx-frente { opacity: 0; transition: opacity .6s; }
 .cx-tampa { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 16px 30px rgba(0, 0, 0, .7)); }
-.cx-anel { position: absolute; inset: 0; transition: transform .28s cubic-bezier(.3, 1.4, .5, 1); will-change: transform; }
-.cx-anel.sem-anim { transition: none; }
-.cx-anel-img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.cx-anel.ativo .cx-anel-img { filter: drop-shadow(0 0 10px rgba(127, 211, 255, .75)) brightness(1.18); }
-.cx-simb { position: absolute; transform: translate(-50%, -50%) rotate(var(--giro)); pointer-events: none; filter: drop-shadow(0 1px 1px #000); }
-.cx-centro { position: absolute; left: 38.2%; top: 38.2%; width: 23.6%; height: 23.6%; pointer-events: none; }
-/* janela dourada às 12h: o que aparece nela é o que conta */
-.cx-seta {
-  position: absolute; left: 50%; top: 5.2%; width: 11%; height: 33.4%; transform: translateX(-50%); pointer-events: none;
-  border: 2px solid rgba(245, 222, 160, .9); border-radius: 12px 12px 30px 30px;
-  background: linear-gradient(180deg, rgba(245, 222, 160, .16), rgba(245, 222, 160, .04));
-  box-shadow: 0 0 16px rgba(245, 222, 160, .35);
+.cx-grande { position: absolute; left: 9.5%; top: 9.5%; width: 81%; height: 81%; touch-action: none; cursor: grab; }
+.cx-disco { position: relative; width: 100%; aspect-ratio: 1; }
+.cx-gira { position: absolute; inset: 0; transition: transform .28s cubic-bezier(.3, 1.4, .5, 1); will-change: transform; }
+.cx-gira.sem-anim { transition: none; }
+.cx-disco-img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .7)); }
+.cx-simb { position: absolute; transform: translate(-50%, -50%) rotate(var(--giro)); pointer-events: none; filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 4px rgba(255, 220, 140, .35)); }
+.cx-disco-centro { position: absolute; left: 23%; top: 23%; width: 54%; height: 54%; border-radius: 50%; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .7)); }
+/* janela dourada no alto: o símbolo que aparece nela é o que conta */
+.cx-janela {
+  position: absolute; left: 50%; top: 5.4%; width: 18%; height: 15.6%; transform: translateX(-50%); pointer-events: none;
+  border: 3px solid rgba(255, 228, 160, .95); border-radius: 50%;
+  box-shadow: 0 0 14px rgba(255, 220, 140, .65), inset 0 0 10px rgba(255, 220, 140, .4);
 }
-.cx-seta::before {
-  content: ""; position: absolute; left: 50%; top: -13%; transform: translateX(-50%);
-  border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 18px solid var(--ouro2);
+.cx-janela::before {
+  content: ""; position: absolute; left: 50%; top: -34%; transform: translateX(-50%);
+  border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 13px solid var(--ouro2);
   filter: drop-shadow(0 2px 3px #000);
 }
+.cx-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; width: 100%; margin: 0 auto; }
+.cx-mini { padding: 6px; border-radius: 14px; border: 1px solid var(--borda); background: radial-gradient(circle at 50% 40%, #1a2a52, #0a1226); cursor: pointer; }
+.cx-mini .cx-janela { border-width: 2px; }
+.cx-mini .cx-janela::before { border-left-width: 6px; border-right-width: 6px; border-top-width: 8px; }
+.cx-mini .cx-disco-centro { opacity: .55; }
+.cx-mini-topo { position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255, 220, 140, .8)) drop-shadow(0 2px 2px #000); }
+.cx-mini.ativo { border-color: #7fd3ff; box-shadow: 0 0 14px rgba(127, 211, 255, .45); }
 .cx-palco.treme .cx-cubo { animation: treme .4s ease; }
 @keyframes treme { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 .cx-palco.acertou .cx-frente { animation: brilhar 1s ease; }

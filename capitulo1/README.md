@@ -29,10 +29,12 @@ que precisa da sua aprovação (o banco hoje só aceita `scene`, `roll` e `item`
 - **Celular de cada personagem:** retrato, vida e coragem; abas Cena (arrasta para os
   lados, toca nos objetos, botão "Mostrar onde tocar"), Mochila (dar item a alguém),
   Diário (pistas próprias, "Mostrar ao grupo", e as que os outros mostraram) e Dado.
-- **Caixa azul:** três anéis com 8 símbolos; gira arrastando o anel com o dedo ou pelos
-  botões ◀ ▶; a marca embaixo da caixa diz quais símbolos e em que anel. Errar só diz
-  quantos anéis estão certos, sem bloqueio. Dicas em 3 degraus (45 s, 100 s e 160 s, ou
-  na hora, se o mestre liberar). O mestre pode resolver por alguém: os anéis giram sozinhos.
+- **Caixa azul:** três discos na frente da caixa (como na arte da mesa), cada um com 8
+  símbolos; toca num disco pequeno para trazê-lo grande e gira arrastando com o dedo ou
+  pelos botões ◀ ▶; a marca embaixo da caixa diz quais símbolos e em que disco. Começa
+  com sol, lua e estrela no alto, igual à arte. Errar só diz quantos discos estão certos,
+  sem bloqueio. Dicas em 3 degraus (45 s, 100 s e 160 s, ou
+  na hora, se o mestre liberar). O mestre pode resolver por alguém: os discos giram sozinhos.
   Resolvida uma vez, a pista não duplica, mesmo com evento repetido ou atualizando a página.
 - Qualquer um pode achar a caixa tocando nela na cena, ou o mestre pode enviá-la. Quem
   chega depois vê "já foi aberta por ...". Os desafios não têm dono fixo.
@@ -63,7 +65,8 @@ teste/navegador.js       teste com a TV e os três celulares
 
 ## Arte
 
-Todo desenho que aparece agora é **provisório** (marcado "arte provisória"). A arte final
+As cenas, os objetos da sala, a frente da caixa, o disco e os retratos já são arte do
+ChatGPT; o que falta (símbolos, fundo e caixa aberta, itens) segue provisório. A arte
 vem do ChatGPT pelos pedidos de `PROMPTS_ARTE.md`: salve em `arte_nova/` com o nome da
 lista e rode `python3 capitulo1/ferramentas/preparar_arte.py`.
 

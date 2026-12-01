@@ -8,15 +8,25 @@ encaixa no tamanho certo e liga no jogo. O que ainda não chegou continua provis
 
 | Nome | De onde veio |
 |---|---|
-| `cena_chegada` | vilarejo e Torre do Relógio |
-| `cena_fachada` | casa de Augusto com o portão |
-| `cena_corredor` | corredor com a porta fechada no fim |
-| `cena_carta` | close da carta com lacre |
-| `cena_caixa` | close da caixa azul (esta é a **caixa oficial**: fechadura redonda na frente) |
-| `retrato_pai`, `_miguel`, `_vitoria`, `_natasha` | recortados do painel de referência (servem; versões avulsas melhorariam a nitidez) |
+| `cena_chegada`, `cena_fachada`, `cena_corredor`, `cena_carta`, `cena_caixa`, `cena_jantar` | as seis cenas avulsas |
+| `obj_carta`, `obj_foto`, `obj_caixa` | objetos soltos da sala de jantar |
+| `caixa_tampa` | a frente da caixa com o círculo (o script recorta o quadrado do meio) |
+| `caixa_disco` | o disco com 8 encaixes (o mesmo nos três discos) |
+| `caixa_centro` | o medalhão de três voltas, recortado da `cena_caixa` |
+| `retrato_pai`, `_miguel`, `_vitoria`, `_natasha` | recortados do painel de referência |
 
-Painéis e a caixa de engrenagens marrom ficaram em `referencia/` (só referência: têm texto
-gravado ou não combinam com a caixa oficial).
+**A caixa oficial agora é a de três discos na frente** (`obj_caixa`: sol, lua e estrela no
+alto). O minigame começa exatamente assim e a resposta é outra. A caixa de fechadura única
+(`cena_caixa`) ficou como o close da cena.
+
+Painéis e a caixa de engrenagens marrom ficaram em `referencia/` (só referência).
+
+## O que falta (por ordem de importância)
+
+1. `simbolos_folha` (os 8 símbolos dos discos: hoje são desenho provisório)
+2. `caixa_base` (o fundo da caixa, onde aparece a marca)
+3. `caixa_aberta` (a caixa aberta com a engrenagem e o papel)
+4. `itens_folha` (os ícones da mochila)
 
 ## Regras para todas
 
@@ -32,71 +42,24 @@ gravado ou não combinam com a caixa oficial).
 > veludo bordô, papel antigo. Mistério sem sustos, sem sangue. Sem nenhum texto, letra ou
 > número na imagem.
 
-## 1. `cena_jantar` · 16:9 (anexar a imagem do corredor)
-> [ESTILO] Sala de jantar da mesma casa da imagem anexada, à noite, vista de frente, um
-> pouco de cima. Mesa comprida no centro com toalha bordô, pratos e talheres postos para
-> visitas, três castiçais acesos. À esquerda, um aparador de madeira encostado na parede,
-> com o tampo vazio. Ao fundo, uma janela alta com a lua e, ao longe, a Torre do Relógio.
-> À direita, a entrada escura de um corredor. A casa está vazia e silenciosa. Não desenhe
-> carta, caixa nem porta-retratos. Deixe espaço livre na mesa, no centro e um pouco à
-> direita do centro.
-
-## 2. `obj_caixa` · quadrada (anexar a imagem da caixa azul)
-> [ESTILO] A mesma pequena caixa azul da imagem anexada, com as cantoneiras de latão e a
-> fechadura redonda na frente, sozinha, vista de três quartos e um pouco de cima, como se
-> estivesse sobre uma mesa. Fundo transparente.
-
-## 3. `obj_carta` · quadrada
-> [ESTILO] Um envelope antigo levemente amassado, fechado com lacre de cera vermelha,
-> visto de cima em ângulo, sozinho. Fundo transparente.
-
-## 4. `obj_foto` · retrato
-> [ESTILO] Um porta-retratos antigo de moldura dourada, em pé, com o vidro rachado num
-> canto; a foto dentro é escura e indistinta, só silhuetas. Fundo transparente.
-
-## 5. `caixa_tampa` · quadrada, 1:1 (anexar a imagem da caixa azul)
-> [ESTILO] A frente da mesma caixa azul da imagem anexada, vista exatamente de frente,
-> reta, sem perspectiva, ocupando a imagem inteira, com as cantoneiras de latão nos quatro
-> cantos. No centro, um grande círculo vazio e liso, quase da largura da frente, sem
-> fechadura e sem desenhos (lá o jogo encaixa as peças). Fundo transparente.
-
-## 6. `caixa_anel_1` · quadrada, 1:1
-> [ESTILO] Um anel circular de latão envelhecido e esmalte azul-escuro, visto exatamente
-> de frente, perfeitamente redondo e centralizado, como peça de uma fechadura antiga. O
-> anel é largo: o furo do meio tem cerca de 3/4 do diâmetro externo. Sobre a faixa do anel,
-> 8 encaixes redondos vazios, igualmente espaçados (um em cima, um embaixo, um de cada lado
-> e quatro nas diagonais). Sem símbolos, encaixes vazios, furo do meio vazio. Fundo transparente.
-
-## 7. `caixa_anel_2` · quadrada, 1:1
-> Igual ao anterior, mesma peça e mesmo material, mas o furo do meio tem cerca de 2/3 do
-> diâmetro externo. 8 encaixes vazios igualmente espaçados. Fundo transparente.
-
-## 8. `caixa_anel_3` · quadrada, 1:1
-> Igual aos anteriores, menor: o furo do meio tem cerca de metade do diâmetro externo.
-> 8 encaixes vazios igualmente espaçados. Fundo transparente.
-
-## 9. `caixa_centro` · quadrada, 1:1 (anexar a imagem da caixa azul)
-> [ESTILO] O medalhão redondo de latão do centro da fechadura da imagem anexada, com o
-> símbolo de três voltas em relevo, visto exatamente de frente, centralizado. Fundo transparente.
-
-## 10. `caixa_base` · quadrada, 1:1
-> [ESTILO] O fundo da mesma caixa azul, visto de baixo: madeira azul gasta e arranhada,
+## `caixa_base` · quadrada, 1:1
+> [ESTILO] O fundo da mesma caixa azul de três discos (anexar a imagem dela), visto de baixo: madeira azul gasta e arranhada,
 > borda de latão, manchas de tempo. No centro, uma área mais clara e lisa, gasta, como se
 > algo tivesse sido gravado ali. Sem símbolos. Fundo transparente.
 
-## 11. `caixa_aberta` · quadrada, 1:1
-> [ESTILO] A mesma caixa azul aberta, vista de cima: interior forrado de veludo bordô
+## `caixa_aberta` · quadrada, 1:1
+> [ESTILO] A mesma caixa azul de três discos (anexar a imagem dela) aberta, vista de cima: interior forrado de veludo bordô
 > gasto. Dentro, uma pequena engrenagem de latão e um papel dobrado com o desenho de um
 > mostrador de relógio sem ponteiros. Fundo transparente.
 
-## 12. `simbolos_folha` · paisagem 2:1
+## `simbolos_folha` · paisagem 2:1
 > [ESTILO] Uma folha com 8 símbolos de latão dourado envelhecido em relevo, organizados
 > numa grade de 4 colunas e 2 linhas, bem separados, cada um centralizado no seu espaço,
 > nesta ordem: em cima, uma lua crescente, um sol, uma estrela de cinco pontas, um olho
 > aberto; embaixo, uma chave antiga, uma torre de relógio, duas ondas, uma folha.
 > Silhuetas simples e bem legíveis de longe, de frente, sem moldura. Fundo transparente.
 
-## 13. `itens_folha` · paisagem 3:2
+## `itens_folha` · paisagem 3:2
 > [ESTILO] Uma folha com 5 objetos de inventário de RPG, numa grade de 3 colunas e
 > 2 linhas, bem separados, cada um centralizado no seu espaço, nesta ordem: em cima, uma
 > chave antiga de ferro, uma lanterna de mão antiga acesa, um cristal azul que brilha de
