@@ -13,7 +13,7 @@ Isso serve para jogar e revisar tudo num computador:
 2. Toque em **Abrir as 4 telas neste computador** (o Chrome pode pedir para liberar
    pop-ups), ou abra uma janela para cada papel.
 3. Na janela da TV, em **Desafios**, envie "A caixa azul" para o Miguel.
-4. Na janela do Miguel: **Investigar**, gire os anéis, use **Virar a caixa** para ver a
+4. Na janela do Miguel: **Investigar**, gire os discos, use **Virar a caixa** para ver a
    marca, **Tentar abrir**.
 
 Celulares e TV em aparelhos separados chegam na **Fase 4**, depois da migração do banco,
@@ -25,7 +25,7 @@ que precisa da sua aprovação (o banco hoje só aceita `scene`, `roll` e `item`
   o que cada um está fazendo, mochila), a cena grande com áreas de toque, as pistas que o
   grupo mostrou, o último dado e o painel: enviar desafio para um personagem, liberar dica,
   resolver para quem ficou preso, reiniciar, trocar de cena e o registro do que aconteceu.
-  **A TV nunca mostra a resposta, a posição dos anéis nem o texto das dicas.**
+  **A TV nunca mostra a resposta, a posição dos discos nem o texto das dicas.**
 - **Celular de cada personagem:** retrato, vida e coragem; abas Cena (arrasta para os
   lados, toca nos objetos, botão "Mostrar onde tocar"), Mochila (dar item a alguém),
   Diário (pistas próprias, "Mostrar ao grupo", e as que os outros mostraram) e Dado.
