@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="description" content="Vale das Sombras: teste de sala multiplayer (cenário, dado D20 e inventário sincronizados).">
+<title>Vale das Sombras — teste</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-status="desconectado" data-visao="jogador">
+
+<!-- ================= ENTRADA ================= -->
+<main id="telaEntrada" class="entrada">
+  <div class="entrada-caixa">
+    <h1 class="logo">Vale das Sombras</h1>
+    <p class="sub">Teste multiplayer · protótipo</p>
+
+    <div id="statusEntrada" class="status desconectado" role="status" aria-live="polite">
+      <span class="ponto"></span><span class="status-txt">Desconectado</span>
+    </div>
+
+    <form id="formEntrada" autocomplete="off">
+      <label class="campo">
+        <span>Project URL do Supabase</span>
+        <input id="campoUrl" type="url" inputmode="url" placeholder="https://xxxxxxxx.supabase.co" spellcheck="false" autocapitalize="off">
+      </label>
+      <label class="campo">
+        <span>Publishable key</span>
+        <input id="campoChave" type="text" placeholder="sb_publishable_..." spellcheck="false" autocapitalize="off">
+        <small>Só a chave pública. Nunca a senha do banco, a secret key ou a service_role.</small>
+      </label>
+      <label class="campo">
+        <span>Código da sala</span>
+        <input id="campoSala" type="text" value="SOMBRAS2026" maxlength="32" spellcheck="false" autocapitalize="characters">
+      </label>
+      <fieldset class="campo">
+        <legend>Quem é você?</legend>
+        <div id="grupoJogador" class="grupo-jogador"></div>
+      </fieldset>
+
+      <p id="erroEntrada" class="erro" hidden></p>
+
+      <div class="acoes">
+        <button id="btnConectar" class="btn principal" type="submit">Conectar à sala</button>
+        <button id="btnCopiar" class="btn" type="button">Copiar link da sala</button>
+      </div>
+      <p class="nota">O código da sala não é senha: quem souber o código e tiver o link entra. Não coloque dados pessoais aqui.</p>
+    </form>
+  </div>
+</main>
+
+<!-- ================= JOGO ================= -->
+<div id="telaJogo" class="jogo" hidden>
+  <header class="topo">
+    <div class="topo-id">
+      <strong class="topo-titulo">Vale das Sombras</strong>
+      <span class="topo-meta">Sala <b id="topoSala"></b> · <b id="topoJogador"></b></span>
+    </div>
+    <div class="topo-dir">
+      <div id="statusTopo" class="status conectado" role="status" aria-live="polite">
+        <span class="ponto"></span><span class="status-txt">Conectado</span>
+      </div>
+      <span id="sync" class="sync" title="Consulta o banco a cada 2 segundos"><span class="sync-ico"></span><span id="syncTxt">sincronizado</span></span>
+      <div class="visao" role="group" aria-label="Visualização">
+        <button type="button" data-visao="central">Central</button>
+        <button type="button" data-visao="jogador">Jogador</button>
+      </div>
+      <button id="btnCopiar2" class="btn mini" type="button" title="Copiar link da sala">Link</button>
+      <button id="btnSair" class="btn mini" type="button">Sair</button>
+    </div>
+  </header>
+  <p id="erroTopo" class="erro faixa-erro" hidden></p>
+
+  <div class="palco">
+    <!-- Cenário (as duas visões) -->
+    <section id="cena" class="cena" data-cena="floresta" aria-live="polite">
+      <div class="cena-arte">
+        <!-- Floresta -->
+        <svg class="arte arte-floresta" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="gFlo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a14"/><stop offset="1" stop-color="#1d3a2a"/></linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#gFlo)"/>
+          <circle cx="620" cy="90" r="38" fill="#cfe3c9" opacity=".25"/>
+          <g fill="#13291d">
+            <path d="M40 450 L90 180 L140 450Z"/><path d="M170 450 L230 120 L290 450Z"/><path d="M520 450 L580 140 L640 450Z"/><path d="M680 450 L730 200 L790 450Z"/>
+          </g>
+          <g fill="#0a1711">
+            <path d="M-20 450 L30 230 L80 450Z"/><path d="M110 450 L160 210 L210 450Z"/><path d="M300 450 L360 160 L420 450Z"/><path d="M420 450 L470 230 L520 450Z"/><path d="M610 450 L660 190 L710 450Z"/><path d="M740 450 L790 250 L840 450Z"/>
+          </g>
+          <ellipse class="neblina n1" cx="250" cy="390" rx="320" ry="40" fill="#bcd5c3" opacity=".12"/>
+          <ellipse class="neblina n2" cx="600" cy="410" rx="300" ry="36" fill="#bcd5c3" opacity=".10"/>
+        </svg>
+        <!-- Caverna -->
+        <svg class="arte arte-caverna" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="gCav" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#16314f"/><stop offset="1" stop-color="#050b16"/></radialGradient>
+            <linearGradient id="gCri" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff0ff"/><stop offset="1" stop-color="#2a7fd1"/></linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#gCav)"/>
+          <path d="M0 0 H800 V60 Q700 120 620 70 Q520 140 430 80 Q330 130 250 70 Q140 120 0 60Z" fill="#03070f"/>
+          <path d="M0 450 V380 Q120 350 230 390 Q380 340 520 385 Q650 350 800 380 V450Z" fill="#040a14"/>
+          <g class="cristais" fill="url(#gCri)">
+            <path class="cr c1" d="M110 395 L130 300 L150 395Z"/><path class="cr c2" d="M140 395 L170 270 L195 395Z"/>
+            <path class="cr c3" d="M360 380 L380 310 L398 380Z"/><path class="cr c1" d="M560 388 L585 290 L605 388Z"/>
+            <path class="cr c2" d="M600 388 L615 330 L632 388Z"/><path class="cr c3" d="M690 385 L712 300 L735 385Z"/>
+            <path class="cr c2" d="M280 58 L292 120 L304 58Z"/><path class="cr c1" d="M500 70 L512 140 L524 70Z"/>
+          </g>
+        </svg>
+        <!-- Casa -->
+        <svg class="arte arte-casa" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="gCasa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b120c"/><stop offset="1" stop-color="#3a271a"/></linearGradient>
+            <linearGradient id="gLuz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9d9b0" stop-opacity=".35"/><stop offset="1" stop-color="#e9d9b0" stop-opacity="0"/></linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#gCasa)"/>
+          <g stroke="#120b07" stroke-width="3" opacity=".7">
+            <line x1="0" y1="60" x2="800" y2="60"/><line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="180" x2="800" y2="180"/><line x1="0" y1="240" x2="800" y2="240"/><line x1="0" y1="300" x2="800" y2="300"/>
+          </g>
+          <rect x="500" y="70" width="140" height="120" fill="#0e1622" stroke="#24170e" stroke-width="10"/>
+          <path d="M520 80 L600 160 M560 80 L620 140" stroke="#5a6b7c" stroke-width="2" opacity=".6"/>
+          <polygon class="feixe" points="510,190 640,190 470,450 250,450" fill="url(#gLuz)"/>
+          <rect x="120" y="150" width="120" height="230" fill="#140c07" stroke="#24170e" stroke-width="8"/>
+          <circle cx="220" cy="270" r="5" fill="#8a6a3a"/>
+          <rect x="0" y="380" width="800" height="70" fill="#25180f"/>
+          <g class="poeira" fill="#e9d9b0">
+            <circle cx="430" cy="300" r="1.6"/><circle cx="470" cy="260" r="1.2"/><circle cx="400" cy="350" r="1.4"/><circle cx="520" cy="240" r="1"/><circle cx="455" cy="330" r="1.1"/>
+          </g>
+        </svg>
+      </div>
+      <div class="cena-texto">
+        <h2 id="cenaNome">Floresta dos Ecos</h2>
+        <p id="cenaTexto"></p>
+      </div>
+    </section>
+
+    <!-- Troca de cenário -->
+    <section class="painel trocar">
+      <h3>Levar o grupo para</h3>
+      <div class="cenas-btns">
+        <button type="button" class="btn-cena" data-cena="floresta">Floresta</button>
+        <button type="button" class="btn-cena" data-cena="caverna">Caverna</button>
+        <button type="button" class="btn-cena" data-cena="casa">Casa</button>
+      </div>
+    </section>
+
+    <!-- ===== visão Jogador ===== -->
+    <section class="painel so-jogador dado-painel">
+      <h3>Dado</h3>
+      <div id="dadoJogador" class="dado-box">
+        <span class="dado-num">–</span>
+        <span class="dado-quem">Ninguém rolou ainda</span>
+        <span class="dado-faixa"></span>
+      </div>
+      <button id="btnRolar" class="btn principal grande" type="button">Rolar D20</button>
+    </section>
+
+    <section class="painel so-jogador">
+      <h3>Minha mochila</h3>
+      <ul id="invMeu" class="inv-lista"></ul>
+    </section>
+
+    <section class="painel so-jogador">
+      <h3>Últimos acontecimentos</h3>
+      <ol id="histJogador" class="historico curto"></ol>
+    </section>
+
+    <!-- ===== visão Central ===== -->
+    <section class="painel so-central pres-central">
+      <h3>Na sala agora</h3>
+      <ul id="presenca" class="presenca"></ul>
+    </section>
+
+    <section class="painel so-central dado-central">
+      <h3>Último dado</h3>
+      <div id="dadoCentral" class="dado-box grande">
+        <span class="dado-num">–</span>
+        <span class="dado-quem">Ninguém rolou ainda</span>
+        <span class="dado-faixa"></span>
+      </div>
+    </section>
+
+    <section class="painel so-central hist-central">
+      <h3>Histórico da sala</h3>
+      <ol id="histCentral" class="historico"></ol>
+    </section>
+
+    <section class="painel so-central inv-central">
+      <h3>Mochilas</h3>
+      <div id="invTodos" class="inv-todos"></div>
+    </section>
+  </div>
+</div>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+
+<script src="js/vendor/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
