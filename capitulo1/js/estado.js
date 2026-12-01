@@ -73,6 +73,8 @@
     switch (ev.tipo) {
       case 'cena':
         if (!mestre || typeof d.cena !== 'string') return st;
+        // cena que o capítulo não conhece (ex.: evento do protótipo antigo na mesma sala) é ignorada
+        if (typeof CENAS !== 'undefined' && !CENAS[d.cena]) return st;
         st.cena = d.cena;
         registrar(st, ev, 'cena', { cena: d.cena });
         break;

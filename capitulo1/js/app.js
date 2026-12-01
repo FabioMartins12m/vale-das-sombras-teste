@@ -6,11 +6,12 @@
   var EDITAR = params.get('editar') === '1';
   var CFG_CHAVE = 'vds1_config';
 
-  var cfg = { sala: 'SOMBRAS2026', papel: '', calmo: false };
+  var cfg = { sala: 'AUGUSTO1', papel: '', calmo: false, modo: window.VDS_CONFIG ? 'online' : 'local' };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFG_CHAVE) || '{}')); } catch (e) {}
   function salvarCfg() { try { localStorage.setItem(CFG_CHAVE, JSON.stringify(cfg)); } catch (e) {} }
 
   var rede = null, st = ESTADO.novo(), vistos = null, cenaDesenhada = null;
+  var presenca = null; // quem está com a página aberta (modo online); null = não se sabe
   var desafioAberto = null; // { id, jogo, reinicio }
   var abaJog = 'cena', abaMestre = 'desafios', alvoResolver = {};
 
@@ -82,17 +83,29 @@
         b.appendChild(t);
         g.appendChild(b);
       });
+    document.querySelectorAll('input[name=modo]').forEach(function (r) {
+      r.checked = r.value === cfg.modo;
+      r.addEventListener('change', function () { cfg.modo = r.value; salvarCfg(); mostrarModo(); });
+    });
+    mostrarModo();
     $('btnQuatro').onclick = function () {
       var sala = salaDigitada();
       ['pai'].concat(JOG).forEach(function (p, i) {
-        window.open(location.pathname + '?papel=' + p + '&sala=' + encodeURIComponent(sala), 'vds_' + p,
+        window.open(location.pathname + '?papel=' + p + '&sala=' + encodeURIComponent(sala) + '&modo=' + cfg.modo, 'vds_' + p,
           p === 'pai' ? 'width=1280,height=760' : 'width=400,height=800,left=' + (60 + i * 60));
       });
     };
   }
+  function mostrarModo() {
+    $('notaLocal').hidden = cfg.modo !== 'local';
+    $('notaOnline').hidden = cfg.modo !== 'online';
+  }
   function salaDigitada() {
     var s = String($('sala').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
-    return s.length >= 4 ? s : 'SOMBRAS2026';
+    return s.length >= 4 ? s : 'AUGUSTO1';
+  }
+  function linkConvite() {
+    return location.origin + location.pathname + '?sala=' + encodeURIComponent(cfg.sala) + '&modo=online';
   }
 
   function entrar(papel, salaUrl) {
@@ -103,8 +116,37 @@
     document.body.dataset.papel = papel === 'pai' ? 'mestre' : 'jogador';
     if (papel === 'pai') { $('tv').hidden = false; montarTV(); }
     else { $('cel').hidden = false; montarCel(); }
-    rede = new REDE.Local(cfg.sala);
-    rede.aoMudar(receber);
+    $('tvSala').textContent = cfg.sala;
+    $('tvModo').textContent = cfg.modo === 'online' ? 'online' : 'só este computador';
+    if (cfg.modo === 'online' && window.VDS_CONFIG && REDE.Supabase) {
+      try {
+        rede = new REDE.Supabase(VDS_CONFIG.url, VDS_CONFIG.chave, cfg.sala, papel);
+      } catch (e) {
+        conexao('erro', e.message);
+        return;
+      }
+      rede.aoConexao = conexao;
+      rede.aoPresenca = function (nomes) { presenca = nomes; if (cfg.papel === 'pai') desenharTV(); };
+      rede.aoMudar(receber);
+      rede.iniciar();
+    } else {
+      rede = new REDE.Local(cfg.sala);
+      conexao('local');
+      rede.aoMudar(receber);
+    }
+  }
+
+  // Indicador de conexão no topo da TV e do celular.
+  var ROTULO_CONEXAO = { conectando: 'Conectando…', conectado: 'Conectado', erro: 'Sem conexão', local: 'Modo local' };
+  function conexao(estado, detalhe) {
+    ['tvConexao', 'celConexao'].forEach(function (id) {
+      var c = $(id);
+      c.className = 'conexao ' + estado;
+      c.textContent = ROTULO_CONEXAO[estado] || estado;
+      c.title = detalhe || '';
+    });
+    if (estado === 'erro' && detalhe && conexao.ultimo !== detalhe) aviso(detalhe + ' Tentando de novo a cada 2 s.', 'ruim');
+    conexao.ultimo = estado === 'erro' ? detalhe : null;
   }
 
   function receber(eventos) {
@@ -135,7 +177,7 @@
   // =========================================================
   function montarTV() {
     document.title = 'Vale das Sombras · TV';
-    $('tvSala').textContent = cfg.sala;
+    $('tvConvidar').addEventListener('click', convidar);
     document.querySelectorAll('#tv .aba').forEach(function (b) {
       b.addEventListener('click', function () { abaMestre = b.dataset.aba; desenharTV(); });
     });
@@ -224,6 +266,10 @@
     c.appendChild(topo);
     c.appendChild(barra('Vida', 'vida', s.vida, true, function (d) { enviar('status', { jogador: j, vida: s.vida + d }); }));
     c.appendChild(barra('Coragem', 'coragem', s.coragem, true, function (d) { enviar('status', { jogador: j, coragem: s.coragem + d }); }));
+    if (presenca) {
+      var p = el('p', 'ficha-presenca' + (presenca[j] ? ' on' : ''), presenca[j] ? 'Com o celular na sala' : 'Celular fora da sala');
+      c.appendChild(p);
+    }
     var at = st.atividade[j];
     var linha = el('p', 'ficha-status' + (at ? ' ativo' : ''));
     if (at) linha.textContent = 'Investigando: ' + nomeDesafio(at.desafio);
@@ -489,20 +535,31 @@
   }
 
   // ---------- desafio em tela cheia ----------
+  // Cada desafio: a classe do minigame (carregada pelo seu arquivo).
+  var JOGOS = {
+    caixa: function () { return CAIXA.Caixa; },
+    carta: function () { return CARTA.Carta; },
+    relogio: function () { return RELOGIO.Relogio; }
+  };
+  function textoJaFeito(id, quem) {
+    var t = TEXTOS[id];
+    return (t.jaAberta || t.jaFeito)(nome(quem));
+  }
   function abrirDesafio(id) {
     var me = cfg.papel;
-    if (!DESAFIOS[id] || !DESAFIOS[id].pronto) { aviso('Este desafio chega na próxima fase.'); return; }
-    if (id !== 'caixa') return;
+    if (!DESAFIOS[id] || !DESAFIOS[id].pronto || !JOGOS[id]) { aviso('Este desafio chega na próxima fase.'); return; }
+    if (desafioAberto) fecharDesafio();
     var d = st.desafios[id] || {};
     var ov = $('desafio');
-    $('desafioTitulo').textContent = TEXTOS.caixa.titulo;
+    $('desafioTitulo').textContent = TEXTOS[id].titulo;
     ov.hidden = false;
     document.body.classList.add('com-desafio');
     var corpo = $('desafioCorpo');
     var jaPorOutro = d.concluidoPor && d.concluidoPor !== me;
-    var jogo = new CAIXA.Caixa(corpo, {
-      chaveLocal: 'vds1_caixa_' + cfg.sala + '_' + me + '_' + (d.reinicio || '0'),
-      concluida: d.concluidoPor ? (jaPorOutro ? TEXTOS.caixa.jaAberta(nome(d.concluidoPor)) : true) : null,
+    var Jogo = JOGOS[id]();
+    var jogo = new Jogo(corpo, {
+      chaveLocal: 'vds1_' + id + '_' + cfg.sala + '_' + me + '_' + (d.reinicio || '0'),
+      concluida: d.concluidoPor ? (jaPorOutro ? textoJaFeito(id, d.concluidoPor) : true) : null,
       dicasUsadas: st.dicas[me][id] || 0,
       dicasLiberadas: st.dicas[me]['liberada_' + id] || 0,
       som: SOM,
@@ -535,10 +592,37 @@
       a.concluido = true;
       if (d.concluidoPor === me && d.viaMestre) a.jogo.resolverPeloMestre();
       else if (d.concluidoPor !== me) {
-        a.jogo.mostrarAberta(TEXTOS.caixa.jaAberta(nome(d.concluidoPor)), true);
-        aviso(nome(d.concluidoPor) + ' abriu a caixa primeiro.');
+        a.jogo.mostrarAberta(textoJaFeito(a.id, d.concluidoPor), true);
+        aviso(textoJaFeito(a.id, d.concluidoPor));
       }
     }
+  }
+
+  // ---------- convite (QR code para os celulares) ----------
+  function convidar() {
+    var box = el('div', 'convite');
+    if (cfg.modo !== 'online') {
+      box.appendChild(el('p', '', 'A sala está no modo "só este computador". Para os celulares entrarem, volte à entrada e escolha "Celulares e TV separados".'));
+    } else if (location.protocol === 'file:') {
+      box.appendChild(el('p', '', 'Este arquivo foi aberto direto do computador, então os celulares não conseguem abrir o mesmo endereço. Use o site publicado para convidar.'));
+    } else {
+      var link = linkConvite();
+      try {
+        var q = qrcode(0, 'M');
+        q.addData(link);
+        q.make();
+        var qr = el('div', 'qr');
+        qr.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); // SVG gerado aqui, sem dado de fora
+        box.appendChild(qr);
+      } catch (e) {}
+      box.appendChild(el('p', '', 'Aponte a câmera do celular para o código, abra o link e escolha o personagem.'));
+      var l = el('p', 'convite-link', link);
+      box.appendChild(l);
+      box.appendChild(botao('btn mini', 'Copiar link', function () {
+        try { navigator.clipboard.writeText(link); aviso('Link copiado.'); } catch (e) { aviso(link); }
+      }));
+    }
+    folha('Convidar jogadores · sala ' + cfg.sala, '', box);
   }
 
   // ---------- ajustes ----------
@@ -578,9 +662,12 @@
     aplicarCalmo();
     var papel = params.get('papel');
     var sala = params.get('sala');
+    var modo = params.get('modo');
+    if (modo === 'online' || modo === 'local') { cfg.modo = modo; salvarCfg(); }
+    var s = String(sala || cfg.sala || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
+    if (sala && s.length >= 4) { cfg.sala = s; salvarCfg(); }
     if (papel && (papel === 'pai' || JOG.indexOf(papel) >= 0)) {
-      var s = String(sala || cfg.sala || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
-      entrar(papel, s.length >= 4 ? s : 'SOMBRAS2026');
+      entrar(papel, s.length >= 4 ? s : 'AUGUSTO1');
     } else telaEntrada();
   });
 

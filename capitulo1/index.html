@@ -23,8 +23,14 @@
     </label>
     <p class="campo-rotulo">Quem vai usar este aparelho?</p>
     <div id="papeis" class="papeis"></div>
+    <fieldset class="modos">
+      <legend class="campo-rotulo">Como vão jogar?</legend>
+      <label class="opcao"><input type="radio" name="modo" value="online"> Celulares e TV separados (internet)</label>
+      <label class="opcao"><input type="radio" name="modo" value="local"> Só este computador (teste, sem internet)</label>
+    </fieldset>
     <div class="modo-local">
-      <p><strong>Modo local (Fase 1).</strong> As telas conversam entre janelas deste mesmo navegador, sem banco de dados. Os aparelhos separados chegam na Fase 4, depois da migração do banco aprovada.</p>
+      <p id="notaOnline" hidden>Cada aparelho abre este mesmo site e escolhe quem é. Na TV, o botão <strong>Convidar</strong> mostra um código para os celulares entrarem na sala. Use um código de sala só da família: ele não é senha.</p>
+      <p id="notaLocal" hidden>As telas conversam entre janelas deste mesmo navegador, sem banco de dados. Bom para testar.</p>
       <button id="btnQuatro" class="btn" type="button">Abrir as 4 telas neste computador</button>
     </div>
   </div>
@@ -38,7 +44,9 @@
       <h1 class="logo pequeno">Vale das Sombras</h1>
     </div>
     <div class="tv-topo-dir">
-      <span class="selo-sala">Sala <b id="tvSala"></b> · modo local</span>
+      <span class="selo-sala">Sala <b id="tvSala"></b> · <span id="tvModo"></span></span>
+      <span id="tvConexao" class="conexao"></span>
+      <button id="tvConvidar" class="btn mini" type="button">Convidar</button>
       <button id="tvTela" class="btn mini" type="button">Tela cheia</button>
       <button id="tvAjustes" class="btn mini" type="button" aria-label="Ajustes">Ajustes</button>
     </div>
@@ -86,7 +94,7 @@
     <div id="celRetrato" class="cel-retrato"></div>
     <div class="cel-id">
       <h1 id="celNome"></h1>
-      <small id="celPapel"></small>
+      <small id="celPapel"></small> <span id="celConexao" class="conexao"></span>
       <div id="celBarras" class="cel-barras"></div>
     </div>
     <button id="celAjustes" class="icone-btn" type="button" aria-label="Ajustes">⚙</button>
@@ -176,6 +184,9 @@
 
 <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
+<script src="js/vendor/supabase.min.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/config.js"></script>
 <script src="js/textos.js"></script>
 <script src="js/enigmas.js"></script>
 <script src="js/cenas.js"></script>
@@ -186,6 +197,9 @@
 <script src="js/rede.js"></script>
 <script src="js/cena.js"></script>
 <script src="js/caixa.js"></script>
+<script src="js/desafio_base.js"></script>
+<script src="js/carta.js"></script>
+<script src="js/relogio.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

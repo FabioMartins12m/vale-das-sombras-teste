@@ -27,13 +27,19 @@ window.CENAS = {
     ],
     areas: [
       { id: 'foto', acao: 'olhar:foto', x: 11, y: 29, l: 10, a: 22 },
-      { id: 'carta', acao: 'embreve:carta', x: 38.5, y: 61, l: 13, a: 16 },
+      { id: 'carta', acao: 'desafio:carta', x: 38.5, y: 61, l: 13, a: 16 },
       { id: 'caixa', acao: 'desafio:caixa', x: 54.5, y: 52, l: 13.5, a: 19 },
       { id: 'corredor', acao: 'ir:corredor', x: 86, y: 24, l: 13, a: 55 }
     ]
   },
 
-  carta: { camadas: [{ arte: 'cena_carta' }], areas: [{ id: 'carta', acao: 'embreve:carta', x: 22, y: 22, l: 64, a: 66 }] },
+  carta: {
+    camadas: [{ arte: 'cena_carta' }],
+    areas: [
+      { id: 'carta', acao: 'desafio:carta', x: 22, y: 24, l: 54, a: 62 },
+      { id: 'relogio', acao: 'desafio:relogio', x: 82, y: 41, l: 17, a: 24 }
+    ]
+  },
   caixa: { camadas: [{ arte: 'cena_caixa' }], areas: [{ id: 'caixa', acao: 'desafio:caixa', x: 27, y: 18, l: 50, a: 54 }] },
   corredor: { camadas: [{ arte: 'cena_corredor' }], areas: [{ id: 'porta', acao: 'olhar:porta', x: 49, y: 33, l: 10, a: 32 }] }
 };
@@ -41,6 +47,6 @@ window.CENAS = {
 // Desafios que existem no capítulo (os outros entram nas próximas fases).
 window.DESAFIOS = {
   caixa: { nome: 'A caixa azul', pronto: true },
-  carta: { nome: 'A carta', pronto: false },
-  relogio: { nome: 'O relógio de bolso', pronto: false }
+  carta: { nome: 'A carta', pronto: true },
+  relogio: { nome: 'O relógio de bolso', pronto: true }
 };

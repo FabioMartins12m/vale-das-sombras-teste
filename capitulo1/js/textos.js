@@ -53,6 +53,10 @@ window.TEXTOS = {
 
   // ---------- objetos tocáveis (o que aparece ao tocar) ----------
   objetos: {
+    relogio: {
+      nome: 'Relógio de bolso',
+      texto: 'Um relógio de bolso de latão, parado, com a tampa entreaberta.'
+    },
     torre: {
       nome: 'Torre do Relógio',
       texto: 'Os ponteiros estão parados. Dizem na vila que não andam há 37 anos.'
@@ -68,7 +72,6 @@ window.TEXTOS = {
     carta: {
       nome: 'Carta',
       texto: 'Um envelope com o seu nome de família. O papel é antigo, a tinta ainda escura.',
-      emBreve: 'A investigação da carta (lente e trechos) chega na próxima fase.'
     },
     caixa: {
       nome: 'Caixa azul',
@@ -110,11 +113,73 @@ window.TEXTOS = {
     jaAberta: function (quem) { return 'Esta caixa já foi aberta por ' + quem + '.'; }
   },
 
+  // ---------- desafio: A carta (Vitória, ou quem o mestre escolher) ----------
+  carta: {
+    titulo: 'A carta',
+    // Texto APROVADO pelo Fábio. Cada linha é um pedaço rasgado, na ordem certa.
+    trechos: [
+      'Não confiem em tudo o que veem.',
+      'Procurem a pequena caixa azul.',
+      'E não deixem que alguém esqueça quem é.'
+    ],
+    instrucao: 'A carta está rasgada em três pedaços e a tinta quase sumiu. Arraste a lente sobre o papel para ler e ver o que a luz da vela revela. Depois ponha os pedaços em ordem com ▲ ▼.',
+    conferir: 'Conferir a ordem',
+    errou: function (certos) {
+      if (certos === 0) return 'As frases não se encaixam assim. Nenhum pedaço está no lugar.';
+      if (certos === 1) return 'Quase... 1 de 3 pedaços está no lugar.';
+      return '2 de 3 pedaços estão no lugar.';
+    },
+    acertou: 'Os rasgos se encaixam. A carta está inteira de novo.',
+    dentro: 'Não confiem em tudo o que veem. Procurem a pequena caixa azul. E não deixem que alguém esqueça quem é.',
+    dicas: [
+      'Passe a lente devagar sobre cada pedaço: a luz da vela mostra marcas que o olho sozinho não vê.',
+      'Embaixo de cada frase há estrelinhas escondidas. Conte quantas tem em cada pedaço.',
+      'O pedaço com uma estrelinha vai em cima; o de três, embaixo.'
+    ],
+    resolvidoMestre: 'O mestre ajudou: os pedaços se arrumam sozinhos.',
+    jaFeito: function (quem) { return 'Esta carta já foi lida por ' + quem + '.'; }
+  },
+
+  // ---------- desafio: O relógio de bolso (Natasha, ou quem o mestre escolher) ----------
+  relogio: {
+    titulo: 'O relógio de bolso',
+    instrucao: 'O relógio está aberto e sem as engrenagens. Arraste cada engrenagem até o eixo certo (ou toque nela e depois no eixo). Depois, dê corda.',
+    corda: 'Dar corda',
+    tirar: 'Toque numa engrenagem já encaixada para tirá-la.',
+    grande: 'Grande demais para este eixo.',
+    pequena: 'Pequena demais para este eixo.',
+    encaixou: 'Encaixou.',
+    falta: function (n) { return n === 1 ? 'Ainda falta 1 eixo sem engrenagem.' : 'Ainda faltam ' + n + ' eixos sem engrenagem.'; },
+    travou: 'A corda gira um pouco e trava. Uma das engrenagens não deixa o mecanismo andar.',
+    // PROVISÓRIO: a hora em que os ponteiros param é decisão do narrador.
+    hora: '11:40',
+    andou: 'O mecanismo gira! Os ponteiros correm sozinhos e param de repente.',
+    dentro: function (hora) { return 'Os ponteiros pararam às ' + hora + '. Na parte de dentro da tampa, um risco antigo marca a mesma hora.'; },
+    dicas: [
+      'Cada eixo tem um círculo pontilhado: ele mostra o tamanho da engrenagem que cabe ali.',
+      'Olhe as engrenagens de perto: uma delas tem dentes quebrados e trava o mecanismo.',
+      'Grande no eixo da esquerda, pequena no do alto, média e inteira no da direita.'
+    ],
+    resolvidoMestre: 'O mestre ajudou: as engrenagens vão sozinhas para o lugar.',
+    jaFeito: function (quem) { return 'Este relógio já foi consertado por ' + quem + '.'; },
+    eixos: ['Eixo da esquerda', 'Eixo do alto', 'Eixo da direita'],
+    pecas: { grande: 'Engrenagem grande', pequena: 'Engrenagem pequena', media: 'Engrenagem média', quebrada: 'Engrenagem média com dentes quebrados' }
+  },
+
   // ---------- pistas (vão para o diário) ----------
   pistas: {
     engrenagem: {
       titulo: 'Engrenagem de latão',
       texto: 'Achada dentro da caixa azul. Pequena demais para um relógio de torre.'
+    },
+    carta: {
+      titulo: 'A carta inteira',
+      texto: 'Não confiem em tudo o que veem. Procurem a pequena caixa azul. E não deixem que alguém esqueça quem é.'
+    },
+    registro: {
+      titulo: 'A hora do relógio de bolso',
+      // a hora vem de TEXTOS.relogio.hora (provisória)
+      texto: 'O relógio de bolso voltou a andar por um instante e parou numa hora marcada também dentro da tampa.'
     },
     mostrador: {
       titulo: 'Desenho de um mostrador',
@@ -139,3 +204,7 @@ window.TEXTOS = {
     enviado: function (quem, desafio) { return 'Desafio enviado para ' + quem + ': ' + desafio; }
   }
 };
+
+// A pista do relógio usa a hora definida acima (assim só se troca num lugar).
+window.TEXTOS.pistas.registro.texto = 'O relógio de bolso voltou a andar por um instante e parou às ' +
+  window.TEXTOS.relogio.hora + '. Dentro da tampa, um risco antigo marca a mesma hora.';

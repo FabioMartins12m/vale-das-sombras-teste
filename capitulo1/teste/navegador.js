@@ -41,7 +41,7 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
     p.on('pageerror', e => erros.push(papel + ': ' + e.message));
     p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_TUNNEL|net::/.test(m.text())) erros.push(papel + ': ' + m.text()); });
     if (vp) await p.setViewportSize(vp);
-    await p.goto(`${base}?papel=${papel}&sala=${SALA}`);
+    await p.goto(`${base}?papel=${papel}&sala=${SALA}&modo=local`);
     return p;
   }
   const CEL = { width: 360, height: 760 };
@@ -178,6 +178,73 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
   conferir(/Diga ao narrador/.test(await vitoria.textContent('#folhaTexto')), 'corredor pede ao narrador (só o mestre troca a cena)');
   await vitoria.click('#folhaFechar');
 
+  console.log('Carta (Vitória): lente e ordem dos pedaços');
+  await vitoria.click('.cena-area[data-area=carta]');
+  await vitoria.waitForSelector('.ct-papeis');
+  const pc = await vitoria.$eval('.ct-papeis', e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  await vitoria.mouse.move(pc[0] + pc[2] * 0.5, pc[1] + pc[3] * 0.15);
+  await vitoria.mouse.down();
+  await vitoria.mouse.move(pc[0] + pc[2] * 0.5, pc[1] + pc[3] * 0.5, { steps: 6 });
+  await vitoria.mouse.up();
+  const clip = await vitoria.$eval('.ct-viva', e => e.style.clipPath);
+  conferir(/circle\(.*at .*px .*px\)/.test(clip), 'arrastar move a lente (' + clip + ')');
+  conferir(/✦/.test(await vitoria.textContent('.ct-viva')) && !/✦/.test(await vitoria.textContent('.ct-fraca')), 'as estrelinhas só existem sob a lente');
+  await vitoria.click('text=Conferir a ordem');
+  conferir(/Nenhum pedaço|de 3 pedaços/.test(await vitoria.textContent('.cx-msg')), 'ordem errada diz quantos estão no lugar: ' + await vitoria.textContent('.cx-msg'));
+  // ordena com ▲▼ até ficar 0,1,2
+  for (let volta = 0; volta < 6; volta++) {
+    const ordem = await vitoria.evaluate(s => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('vds1_carta_' + s + '_vitoria'))[1]), SALA);
+    const pos = ordem.findIndex((v, i) => v !== i);
+    if (pos < 0) break;
+    const onde = ordem.indexOf(pos);
+    await vitoria.click(`.ct-par >> nth=${onde} >> .ct-mover >> nth=0`);
+  }
+  await vitoria.click('text=Conferir a ordem');
+  await vitoria.waitForSelector('.cx-resultado:not([hidden])', { timeout: 5000 });
+  conferir(/Não confiem em tudo o que veem/.test(await vitoria.textContent('.cx-resultado')), 'a carta inteira aparece com o texto aprovado');
+  await tv.waitForFunction(() => /Vitória resolveu: A carta/.test(document.getElementById('tvPainel').textContent + document.querySelector('.ficha[data-jogador=vitoria]').textContent));
+  conferir(true, 'TV recebe "Vitória resolveu: A carta"');
+  await vitoria.click('.cx-resultado .btn');
+  await vitoria.click('.tab[data-aba=diario]');
+  conferir(/A carta inteira/.test(await vitoria.textContent('#celDiario')), 'a carta vai para o diário da Vitória');
+  await vitoria.click('.tab[data-aba=cena]');
+
+  console.log('Relógio (Natasha): engrenagens');
+  await tv.click('.aba[data-aba=desafios]');
+  await tv.click('.desafio-cartao:has(h4:text("O relógio de bolso")) .chip:text("Natasha")');
+  await natasha.waitForSelector('#celPedido:not([hidden])', { timeout: 4000 });
+  await natasha.click('#celPedidoBtn');
+  await natasha.waitForSelector('.rl-mostrador');
+  await natasha.screenshot({ path: path.join(FOTOS, 'relogio-412.png') });
+  // tamanho errado é recusado
+  await natasha.click('.rl-peca[data-peca=media]');
+  await natasha.click('.rl-eixo[data-eixo="1"]');
+  conferir(/Grande demais/.test(await natasha.textContent('.cx-msg')), 'engrenagem grande demais é recusada no eixo pequeno');
+  // arrastar a grande até o eixo da esquerda
+  const peca = await natasha.$eval('.rl-peca[data-peca=grande]', e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  const eixo = await natasha.$eval('.rl-eixo[data-eixo="0"]', e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await natasha.mouse.move(peca[0], peca[1]);
+  await natasha.mouse.down();
+  await natasha.mouse.move(eixo[0], eixo[1], { steps: 12 });
+  await natasha.mouse.up();
+  conferir(await natasha.$('.rl-eixo[data-eixo="0"] .rl-no-eixo') !== null, 'arrastar encaixa a grande no eixo da esquerda');
+  await natasha.click('.rl-peca[data-peca=pequena]');
+  await natasha.click('.rl-eixo[data-eixo="1"]');
+  await natasha.click('.rl-peca[data-peca=quebrada]');
+  await natasha.click('.rl-eixo[data-eixo="2"]');
+  await natasha.click('text=Dar corda');
+  conferir(/trava/.test(await natasha.textContent('.cx-msg')), 'com a engrenagem quebrada o mecanismo trava (sem bloqueio)');
+  await natasha.click('.rl-eixo[data-eixo="2"]');
+  await natasha.click('.rl-peca[data-peca=media]');
+  await natasha.click('.rl-eixo[data-eixo="2"]');
+  await natasha.click('text=Dar corda');
+  await natasha.waitForSelector('.cx-resultado:not([hidden])', { timeout: 6000 });
+  conferir(/Os ponteiros pararam às/.test(await natasha.textContent('.cx-resultado')), 'o relógio anda e para numa hora (registro)');
+  await natasha.screenshot({ path: path.join(FOTOS, 'relogio-pronto-412.png') });
+  await tv.waitForFunction(() => /O relógio de bolso\s*Resolvido por Natasha/.test(document.getElementById('tvPainel').textContent));
+  conferir(true, 'TV recebe: relógio "Resolvido por Natasha"');
+  await natasha.click('.cx-resultado .btn');
+
   console.log('Pistas, itens e dado');
   await miguel.click('.tab[data-aba=diario]');
   await miguel.click('#celDiario .pista >> nth=0 >> text=Mostrar ao grupo');
@@ -237,6 +304,18 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
     await p.click('.tab[data-aba=cena]');
     conferir(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), nome + ': sem rolagem da página para o lado');
     await p.screenshot({ path: path.join(FOTOS, 'cel-' + nome + '.png') });
+  }
+  const p360 = await ctx.newPage();
+  p360.on('pageerror', e => erros.push('360: ' + e.message));
+  await p360.setViewportSize({ width: 360, height: 740 });
+  await p360.goto(`${base}?papel=natasha&sala=${SALA}B&modo=local`);
+  for (const d of ['carta', 'relogio']) {
+    await p360.evaluate(id => { CENAS.jantar.areas.find(a => a.id === 'carta').acao = 'desafio:' + id; }, d);
+    await p360.click('.cena-area[data-area=carta]');
+    await p360.waitForSelector(d === 'carta' ? '.ct-papeis' : '.rl-mostrador');
+    conferir(await p360.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('desafio').scrollWidth <= innerWidth), d + ' cabe em 360 px sem rolar para o lado');
+    await p360.screenshot({ path: path.join(FOTOS, d + '-360.png') });
+    await p360.click('#desafioFechar');
   }
   const pequenos = await miguel.evaluate(() => [...document.querySelectorAll('#cel button, .cena-area')].filter(b => b.offsetParent && (b.getBoundingClientRect().height < 40 || b.getBoundingClientRect().width < 40)).map(b => b.textContent.trim() || b.getAttribute('aria-label')));
   conferir(pequenos.length === 0, 'botões do celular com pelo menos 40 px' + (pequenos.length ? ': ' + pequenos.join(', ') : ''));

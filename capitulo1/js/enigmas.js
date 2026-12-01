@@ -38,5 +38,37 @@ window.ENIGMAS = {
     item: 'engrenagem',
     // Segundos até cada dica ficar disponível (contando desde que abriu a caixa).
     dicasEm: [45, 100, 160]
+  },
+
+  carta: {
+    // Estrelinhas escondidas (só aparecem sob a lente) em cada pedaço, na ordem certa.
+    estrelas: [1, 2, 3],
+    // Ordem em que os pedaços aparecem no começo (índices de TEXTOS.carta.trechos).
+    inicio: [2, 0, 1],
+    recompensa: ['carta'],
+    item: null,
+    dicasEm: [40, 90, 150]
+  },
+
+  relogio: {
+    // Eixos (x, y e raio em % do mostrador) e a peça que vai em cada um.
+    // A manivela fixa fica em (18, 72); os círculos encostam uns nos outros.
+    manivela: { x: 20, y: 72, r: 9 },
+    eixos: [
+      { x: 38, y: 47, r: 21, peca: 'grande' },
+      { x: 64, y: 26, r: 11, peca: 'pequena' },
+      { x: 73, y: 51, r: 16, peca: 'media' }
+    ],
+    // Peças na bandeja (a quebrada tem o tamanho da média, mas trava o mecanismo).
+    pecas: {
+      grande: { r: 21, dentes: 16 },
+      pequena: { r: 11, dentes: 9 },
+      media: { r: 16, dentes: 12 },
+      quebrada: { r: 16, dentes: 12, quebrada: true }
+    },
+    bandeja: ['media', 'quebrada', 'pequena', 'grande'],
+    recompensa: ['registro'],
+    item: null,
+    dicasEm: [45, 100, 160]
   }
 };

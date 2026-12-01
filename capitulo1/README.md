@@ -1,84 +1,78 @@
 # Vale das Sombras — Capítulo 1: A Casa de Augusto
 
-**Fase 1** (branch `feature/capitulo-1`): TV do mestre, celular de cada personagem e o
-primeiro minigame, a **Caixa azul**. Abre com duplo clique no `index.html`, sem servidor.
-O teste multiplayer da raiz do repositório (e o site no ar, na `main`) não foi mexido.
+Branch `feature/capitulo-1`. TV do mestre, celular de cada personagem e três minigames:
+**Caixa azul**, **Carta** e **Relógio de bolso**. O teste multiplayer da raiz do repositório
+(e o site no ar, na `main`) não foi mexido.
 
-## Como jogar agora (modo local)
+## Dois modos
 
-Nesta fase as telas conversam entre **janelas do mesmo navegador**, sem banco de dados.
-Isso serve para jogar e revisar tudo num computador:
+- **Celulares e TV separados (internet):** cada aparelho abre o site e escolhe quem é. Os
+  eventos passam pelo Supabase (tabela `rpg_events`), com atualização a cada 2 s e aviso na
+  hora pelo Realtime. A TV mostra quem está com o celular na sala e tem o botão
+  **Convidar** (QR code com o link da sala).
+  **Precisa da migração do banco** (`sql/migracao_capitulo1.sql`) para os desafios, pistas
+  mostradas ao grupo e vida/coragem. Sem ela, cena, dado e dar item funcionam e o resto
+  mostra "Falta aplicar a migração do Capítulo 1".
+- **Só este computador (teste):** as telas conversam entre janelas do mesmo navegador, sem
+  internet. "Abrir as 4 telas neste computador" abre TV e os três celulares.
 
-1. Abra `capitulo1/index.html` no Chrome.
-2. Toque em **Abrir as 4 telas neste computador** (o Chrome pode pedir para liberar
-   pop-ups), ou abra uma janela para cada papel.
-3. Na janela da TV, em **Desafios**, envie "A caixa azul" para o Miguel.
-4. Na janela do Miguel: **Investigar**, gire os discos, use **Virar a caixa** para ver a
-   marca, **Tentar abrir**.
+Sala padrão: `AUGUSTO1` (separada do protótipo, que usa `SOMBRAS2026`).
 
-Celulares e TV em aparelhos separados chegam na **Fase 4**, depois da migração do banco,
-que precisa da sua aprovação (o banco hoje só aceita `scene`, `roll` e `item`).
+## Como jogar em família (depois da migração e da publicação)
 
-## O que tem
+1. Na TV (ou notebook ligado nela): abrir o site, escolher "Celulares e TV separados", a
+   sala, e **TV do mestre**. Tocar **Tela cheia**.
+2. Tocar **Convidar**: cada celular lê o QR code, abre o link e escolhe o personagem.
+3. As fichas na TV mostram "Com o celular na sala".
+4. O narrador (ChatGPT por voz) conta a história; o mestre troca a cena e envia os
+   desafios pelo painel. Os jogadores também acham os desafios tocando nos objetos.
 
-- **TV do mestre:** fichas dos três investigadores (retrato, vida e coragem com + e −,
-  o que cada um está fazendo, mochila), a cena grande com áreas de toque, as pistas que o
-  grupo mostrou, o último dado e o painel: enviar desafio para um personagem, liberar dica,
-  resolver para quem ficou preso, reiniciar, trocar de cena e o registro do que aconteceu.
-  **A TV nunca mostra a resposta, a posição dos discos nem o texto das dicas.**
-- **Celular de cada personagem:** retrato, vida e coragem; abas Cena (arrasta para os
-  lados, toca nos objetos, botão "Mostrar onde tocar"), Mochila (dar item a alguém),
-  Diário (pistas próprias, "Mostrar ao grupo", e as que os outros mostraram) e Dado.
-- **Caixa azul:** três discos na frente da caixa (como na arte da mesa), cada um com 8
-  símbolos; toca num disco pequeno para trazê-lo grande e gira arrastando com o dedo ou
-  pelos botões ◀ ▶; a marca embaixo da caixa diz quais símbolos e em que disco. Começa
-  com sol, lua e estrela no alto, igual à arte. Errar só diz quantos discos estão certos,
-  sem bloqueio. Dicas em 3 degraus (45 s, 100 s e 160 s, ou
-  na hora, se o mestre liberar). O mestre pode resolver por alguém: os discos giram sozinhos.
-  Resolvida uma vez, a pista não duplica, mesmo com evento repetido ou atualizando a página.
-- Qualquer um pode achar a caixa tocando nela na cena, ou o mestre pode enviá-la. Quem
-  chega depois vê "já foi aberta por ...". Os desafios não têm dono fixo.
-- Som opcional com volume e "Menos movimento" em Ajustes.
+## Os desafios
+
+- **Caixa azul:** três discos na frente da caixa, 8 símbolos cada; toca num disco pequeno
+  para trazê-lo grande e gira arrastando ou com ◀ ▶. Começa com sol, lua e estrela no alto,
+  igual à arte; a marca embaixo ("Virar a caixa") diz a resposta. Dá 2 pistas e a
+  engrenagem de latão.
+- **Carta:** três pedaços rasgados com a tinta quase sumida. Arrastar a lente (luz de vela)
+  mostra o texto e as estrelinhas escondidas; ▲ ▼ põe os pedaços em ordem. Texto aprovado:
+  "Não confiem em tudo o que veem. Procurem a pequena caixa azul. E não deixem que alguém
+  esqueça quem é." Dá a pista "A carta inteira".
+- **Relógio de bolso:** três eixos com o tamanho marcado; quatro engrenagens (uma com dentes
+  quebrados, que trava o mecanismo). Arrastar até o eixo ou tocar na peça e depois no eixo.
+  "Dar corda" faz os ponteiros pararem numa hora (`TEXTOS.relogio.hora`, provisória: 11:40,
+  o narrador decide). Dá a pista "A hora do relógio de bolso".
+
+Em todos: errar só diz quanto está certo (nunca bloqueia), dicas em 3 degraus com o tempo
+ou liberadas pelo mestre, "Resolver para..." no painel, a recompensa sai uma vez só, e o
+progresso continua depois de atualizar a página. A TV nunca mostra resposta, posição de peça
+nem texto de dica, e nada disso vai para o banco.
 
 ## Arquivos
 
 ```
-index.html               as telas
-css/cap1.css             o visual
-js/textos.js             TODOS os textos de história (provisórios, para revisar)
-js/enigmas.js            dados dos enigmas (símbolos, resposta, marca, dicas)
-js/cenas.js              cenas em camadas e áreas de toque (em %)
-js/arte.js               carrega a arte pronta ou o desenho provisório
-js/arte_lista.js         gerado pelo preparar_arte.py
-js/estado.js             estado da sala a partir dos eventos
-js/rede.js               modo local (Fase 1); o modo Supabase entra na Fase 4
-js/cena.js               desenha a cena e o editor de áreas (?editar=1)
-js/caixa.js              o minigame da caixa azul
-js/som.js                sons feitos na hora
-js/app.js                TV, celular, folhas e ajustes
-arte_nova/               originais do ChatGPT (você põe aqui)
-arte/                    artes prontas (o script gera)
+index.html                as telas
+css/cap1.css              o visual
+js/config.js              Project URL e Publishable key (só dados públicos)
+js/textos.js              TODOS os textos de história (revisar)
+js/enigmas.js             dados dos enigmas (símbolos, respostas, marcas, dicas)
+js/cenas.js               cenas em camadas e áreas de toque (em %)
+js/estado.js              estado da sala a partir dos eventos
+js/rede.js                modo local e modo online (Supabase)
+js/caixa.js, carta.js, relogio.js   os minigames (desafio_base.js: dicas e resultado)
+js/arte.js, arte_lista.js           arte pronta ou desenho provisório
+js/vendor/                supabase-js 2.118.0 e qrcode-generator 1.4.4 (MIT)
+sql/                      migração do banco e a explicação
+arte_nova/, arte/         originais do ChatGPT e artes prontas
 ferramentas/preparar_arte.py
-PROMPTS_ARTE.md          os pedidos para o ChatGPT
-teste/navegador.js       teste com a TV e os três celulares
+PROMPTS_ARTE.md
+teste/navegador.js        modo local: TV e 3 celulares, todos os desafios, telas
+teste/online.js           modo online com 4 aparelhos separados e Supabase simulado
+                          (MIGRADO=0 simula o banco de hoje)
+teste/real.js             modo online contra o Supabase de verdade (sala de teste)
 ```
 
 ## Arte
 
-As cenas, os objetos da sala, a frente da caixa, o disco e os retratos já são arte do
-ChatGPT; o que falta (símbolos, fundo e caixa aberta, itens) segue provisório. A arte
-vem do ChatGPT pelos pedidos de `PROMPTS_ARTE.md`: salve em `arte_nova/` com o nome da
-lista e rode `python3 capitulo1/ferramentas/preparar_arte.py`.
-
-## Teste
-
-`node capitulo1/teste/navegador.js` (Playwright e Chromium): TV a 1920×1080, 1280×720
-e 1024×768; celulares a 360, 390 e 412 de largura; confere os critérios de aceite que dá
-para conferir sem banco.
-
-## Sobre segredo e resposta
-
-A resposta da caixa está no código (`js/enigmas.js`), porque o celular confere sozinho e
-a marca que leva à resposta também precisa estar nele. Num site estático não existe jeito
-de esconder isso de quem abrir o código. O que **não** está em lugar nenhum do site: a
-verdade do mistério, o culpado e a explicação da Torre. Isso fica com o narrador.
+Já são do ChatGPT: as seis cenas, carta, caixa e porta-retratos da sala, a frente da caixa,
+o disco e os retratos. Ainda provisórios: os 8 símbolos, o fundo e a caixa aberta, os ícones
+da mochila, as peças do relógio e o papel da carta (ver `PROMPTS_ARTE.md`).

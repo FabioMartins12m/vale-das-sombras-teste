@@ -167,6 +167,33 @@
   };
   function item(id) { return svg(100, 100, '<defs>' + OURO + '</defs>' + (ITEM[id] || '<circle cx="50" cy="50" r="30" fill="#334"/>')); }
 
+  // ---------- relógio de bolso ----------
+  function engrenagem(dentes, quebrada, cor) {
+    var c = '', R = 470, r = 400;
+    for (var i = 0; i < dentes; i++) {
+      if (quebrada && i >= 1 && i <= 3) continue;
+      c += '<rect x="-42" y="-' + R + '" width="84" height="' + (R - r + 40) + '" rx="14" fill="url(#ouro)" transform="rotate(' + (i * 360 / dentes) + ')"/>';
+    }
+    var furos = '';
+    for (var k = 0; k < 5; k++) furos += '<circle r="70" cx="0" cy="-230" fill="#0b1224" transform="rotate(' + (k * 72) + ')"/>';
+    return svg(1000, 1000, '<defs>' + OURO + '</defs><g transform="translate(500 500)">' + c +
+      '<circle r="' + r + '" fill="url(#ouro)" stroke="' + (cor || '#7a5320') + '" stroke-width="14"/>' + furos +
+      '<circle r="90" fill="#7a5320"/><circle r="40" fill="#0b1224"/>' +
+      (quebrada ? '<path d="M-60 -380 L20 -250 L-30 -150" stroke="#2a1a08" stroke-width="16" fill="none"/>' : '') + '</g>');
+  }
+  function relogioFundo() {
+    return svg(1000, 1000, '<defs>' + OURO + '<radialGradient id="pl" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3a3326"/><stop offset="1" stop-color="#14110c"/></radialGradient></defs>' +
+      '<circle cx="500" cy="500" r="490" fill="url(#ouro)"/><circle cx="500" cy="500" r="455" fill="url(#pl)"/>' +
+      '<circle cx="500" cy="500" r="455" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="18"/>' +
+      [[150, 300], [820, 760], [600, 860], [300, 860], [860, 330]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="16" fill="#b0213a"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="26" fill="none" stroke="url(#ouro)" stroke-width="8"/>'; }).join('') +
+      '<rect x="470" y="-10" width="60" height="40" rx="10" fill="url(#ouro)"/>' + AVISO(1000, 1000));
+  }
+  function relogioFace() {
+    var marcas = '';
+    for (var i = 0; i < 12; i++) marcas += '<rect x="-6" y="-300" width="12" height="' + (i % 3 ? 26 : 48) + '" fill="#2a1d0c" transform="rotate(' + (i * 30) + ')"/>';
+    return svg(700, 700, '<defs>' + OURO + '</defs><g transform="translate(350 350)"><circle r="340" fill="url(#ouro)"/><circle r="315" fill="#efe4c8"/>' + marcas + '<circle r="18" fill="#2a1d0c"/></g>');
+  }
+
   function provisorio(id) {
     if (CENAS[id]) return CENAS[id]();
     if (OBJ[id]) return OBJ[id]();
@@ -177,6 +204,13 @@
     if (id === 'caixa_centro') return centro();
     if (id === 'caixa_base') return base();
     if (id === 'caixa_aberta') return aberta();
+    if (id === 'eng_grande') return engrenagem(16);
+    if (id === 'eng_media') return engrenagem(12);
+    if (id === 'eng_quebrada') return engrenagem(12, true);
+    if (id === 'eng_pequena') return engrenagem(9);
+    if (id === 'eng_manivela') return engrenagem(8, false, '#4a3012');
+    if (id === 'relogio_fundo') return relogioFundo();
+    if (id === 'relogio_face') return relogioFace();
     if ((m = /^simb_(\w+)$/.exec(id))) return simbolo(m[1]);
     if ((m = /^item_(\w+)$/.exec(id))) return item(m[1]);
     return svg(10, 10, '');

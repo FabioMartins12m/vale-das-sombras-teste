@@ -47,7 +47,11 @@ LISTA = {
     # caixa azul: a frente com o círculo, o disco (usado nos três) e o medalhão do meio
     'caixa_tampa': 'tampa', 'caixa_disco': 'disco', 'caixa_centro': 'quadrado',
     'caixa_base': 'quadrado', 'caixa_aberta': 'quadrado',
-    # símbolos dos anéis
+    # relógio de bolso
+    'relogio_fundo': 'quadrado', 'relogio_face': 'quadrado',
+    'eng_grande': 'quadrado', 'eng_media': 'quadrado', 'eng_pequena': 'quadrado',
+    'eng_quebrada': 'quadrado', 'eng_manivela': 'quadrado',
+    # símbolos dos discos
     'simb_lua': 'icone', 'simb_sol': 'icone', 'simb_estrela': 'icone', 'simb_olho': 'icone',
     'simb_chave': 'icone', 'simb_torre': 'icone', 'simb_onda': 'icone', 'simb_folha': 'icone',
     # itens
