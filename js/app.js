@@ -11,21 +11,19 @@
   };
   var MAX_ITEM = 9;
   var INTERVALO = 2000;        // consulta periódica (ms)
-  var PING = 30000;            // aviso de presença (ms)
-  var ONLINE_JANELA = 75000;   // quem mandou sinal nesse tempo está online
   var SALVO = 'vds_config_v1';
 
   // ---------- estado ----------
   var cfg = carregarCfg();
   var conexao = null;          // VDS_DADOS.Sala
-  var timerPoll = null, timerPing = null, timerRelogio = null;
+  var timerPoll = null, timerRelogio = null;
   var falhasSeguidas = 0, ultimaSync = 0, buscando = false, emSessao = 0;
   var estado = novoEstado();
 
   function novoEstado() {
     var inv = {};
     JOGADORES.forEach(function (j) { inv[j] = {}; ITENS.forEach(function (i) { inv[j][i] = 0; }); });
-    return { cena: 'floresta', inv: inv, ultimoDado: null, historico: [], vistoEm: {}, carregado: false };
+    return { cena: 'floresta', inv: inv, ultimoDado: null, historico: [], online: null, carregado: false };
   }
 
   // ---------- utilidades ----------
@@ -37,8 +35,11 @@
     return e;
   }
   function carregarCfg() {
-    var c = { url: '', chave: '', sala: 'SOMBRAS2026', jogador: '', visao: 'jogador' };
+    var pad = window.VDS_CONFIG || {};
+    var c = { url: pad.url || '', chave: pad.chave || '', sala: 'SOMBRAS2026', jogador: '', visao: 'jogador' };
     try { var s = JSON.parse(localStorage.getItem(SALVO) || '{}'); Object.assign(c, s); } catch (e) {}
+    if (!c.url) c.url = pad.url || '';
+    if (!c.chave) c.chave = pad.chave || '';
     return c;
   }
   function salvarCfg() {
@@ -66,7 +67,7 @@
 
   // ---------- validação da entrada ----------
   function normalizarSala(s) {
-    return String(s || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+    return String(s || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
   }
   function validar(url, chave, sala, jogador) {
     if (!/^https:\/\/[^\s/]+/i.test(url)) return 'A Project URL deve começar com https:// (ex.: https://abcd.supabase.co).';
@@ -79,7 +80,7 @@
     } else if (!/^sb_publishable_/.test(chave)) {
       return 'A chave deve começar com sb_publishable_.';
     }
-    if (!sala) return 'Escolha um código de sala (letras e números).';
+    if (sala.length < 4) return 'O código da sala precisa ter de 4 a 20 letras ou números.';
     if (JOGADORES.indexOf(jogador) < 0) return 'Escolha quem é você.';
     return '';
   }
@@ -142,31 +143,26 @@
   function aplicar(ev, aoVivo) {
     var d = ev.dados || {}, autor = JOGADORES.indexOf(ev.autor) >= 0 ? ev.autor : null;
     if (!autor) return; // só os 4 participantes
-    if (aoVivo) estado.vistoEm[autor] = Date.now();
     var linha = null;
+    // Tipos aceitos pelo banco (coluna kind): scene, roll, item.
     switch (ev.tipo) {
-      case 'entrou':
-        linha = { txt: autor + ' entrou na sala.', cls: 'h-sist' };
-        break;
-      case 'ping':
-        return;
-      case 'cena':
+      case 'scene':
         if (!CENAS[d.cena]) return;
         estado.cena = d.cena;
         linha = { txt: autor + ' levou o grupo para: ' + CENAS[d.cena].nome + '.', cls: 'h-cena' };
         break;
-      case 'dado':
+      case 'roll':
         var v = d.valor;
         if (!(Number.isInteger(v) && v >= 1 && v <= 20)) return;
         var f = faixa(v);
         estado.ultimoDado = { autor: autor, valor: v, faixa: f, id: ev.id };
         linha = { txt: autor + ' rolou D20: ' + v + ' — ' + f.nome + '.', cls: 'h-dado ' + f.cls };
         break;
-      case 'item_add':
-      case 'item_del':
+      case 'item':
         if (JOGADORES.indexOf(d.jogador) < 0 || ITENS.indexOf(d.item) < 0) return;
+        if (d.acao !== 'add' && d.acao !== 'del') return;
         var atual = estado.inv[d.jogador][d.item];
-        if (ev.tipo === 'item_add') {
+        if (d.acao === 'add') {
           if (atual >= MAX_ITEM) return;
           estado.inv[d.jogador][d.item] = atual + 1;
           linha = { txt: d.jogador + ' pegou: ' + d.item + '.', cls: 'h-item' };
@@ -259,12 +255,17 @@
       status('conectado');
       mostrarJogo();
       desenhar({});
-      await conexao.enviar(jogador, 'entrou', {}).catch(function (err) {
-        aviso('Conectado, mas o banco não aceitou gravar: ' + VDS_DADOS.explicarErro(err), true);
+      // Presença pelo Supabase Realtime: não grava nada na tabela.
+      var sessaoPres = emSessao;
+      conexao.presenca(jogador, function (nomes) {
+        if (sessaoPres !== emSessao) return;
+        estado.online = nomes;
+        desenharPresenca();
+      }, function (st) {
+        if (sessaoPres !== emSessao) return;
+        if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { estado.online = null; desenharPresenca(); }
       });
-      estado.vistoEm[jogador] = Date.now();
       timerPoll = setInterval(sincronizar, INTERVALO);
-      timerPing = setInterval(function () { conexao && conexao.enviar(cfg.jogador, 'ping', {}).catch(function () {}); }, PING);
       timerRelogio = setInterval(atualizarRelogio, 1000);
       sincronizar();
     } catch (err) {
@@ -276,8 +277,9 @@
   }
 
   function desconectar(silencioso) {
-    clearInterval(timerPoll); clearInterval(timerPing); clearInterval(timerRelogio);
-    timerPoll = timerPing = timerRelogio = null;
+    clearInterval(timerPoll); clearInterval(timerRelogio);
+    timerPoll = timerRelogio = null;
+    if (conexao) conexao.sairPresenca();
     conexao = null;
     emSessao++;
     if (!silencioso) {
@@ -396,16 +398,19 @@
   function desenharPresenca() {
     var ul = $('presenca');
     ul.textContent = '';
-    var agora = Date.now();
+    var nota = $('presencaNota');
+    // Só mostra online/offline quando a presença do Realtime está funcionando.
+    nota.hidden = !!estado.online;
     JOGADORES.forEach(function (j) {
-      var on = estado.vistoEm[j] && agora - estado.vistoEm[j] < ONLINE_JANELA;
-      var li = el('li', on ? 'on' : 'off');
+      var on = estado.online ? estado.online.has(j) : null;
+      var li = el('li', on === null ? 'off' : on ? 'on' : 'off');
       li.appendChild(el('span', 'bolinha'));
       li.appendChild(el('span', '', j + (j === cfg.jogador ? ' (você)' : '')));
-      li.title = on ? 'Mandou sinal há menos de ' + Math.round(ONLINE_JANELA / 1000) + ' s' : 'Sem sinal recente';
+      li.title = on === null ? 'Presença indisponível' : on ? 'Com o site aberto agora' : 'Fora da sala';
       ul.appendChild(li);
     });
   }
+
 
   function piscarSync() {
     var s = $('sync');
@@ -416,25 +421,24 @@
     var seg = Math.round((Date.now() - ultimaSync) / 1000);
     $('syncTxt').textContent = seg <= 3 ? 'sincronizado' : 'última sync há ' + seg + ' s';
     $('sync').classList.toggle('atrasado', seg > 6);
-    if (seg % 5 === 0) desenharPresenca();
   }
 
   // ---------- ações ----------
   async function mexerItem(tipo, item, botao) {
     botao.disabled = true;
-    await enviar(tipo, { jogador: cfg.jogador, item: item });
+    await enviar('item', { acao: tipo === 'item_add' ? 'add' : 'del', jogador: cfg.jogador, item: item });
   }
   async function trocarCena(cena, botao) {
     if (cena === estado.cena) return;
     botao.classList.add('enviando');
-    await enviar('cena', { cena: cena });
+    await enviar('scene', { cena: cena });
     botao.classList.remove('enviando');
   }
   async function rolar() {
     var b = $('btnRolar');
     b.disabled = true;
     var v = rolarD20();
-    var ok = await enviar('dado', { lados: 20, valor: v });
+    var ok = await enviar('roll', { lados: 20, valor: v });
     if (ok) aviso('Você rolou ' + v + ' — ' + faixa(v).nome);
     setTimeout(function () { b.disabled = false; }, 900);
   }

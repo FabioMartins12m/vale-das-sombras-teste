@@ -1,74 +1,78 @@
 # Banco: tabela `public.rpg_events`
 
 O site grava **um evento por linha** e nunca altera nem apaga linhas. O estado da sala
-(cenário, mochilas, último dado) é recalculado lendo os eventos da sala em ordem.
+(cenário, mochilas, último dado) é recalculado lendo os eventos da sala em ordem de `id`.
 
-## Colunas que o site usa
-
-Ficam todas em `js/supabase.js`, no objeto `COLUNAS`:
-
-| Papel | Coluna esperada | Situação |
-|---|---|---|
-| identificador | `id` | confirmada |
-| sala | `room` | confirmada |
-| quem fez | `actor` | confirmada |
-| tipo do evento | `event_type` | **a confirmar** |
-| dados do evento (JSON) | `payload` (jsonb) | **a confirmar** |
-| hora | `created_at` | **a confirmar** (opcional) |
-
-Se o nome for outro, troque só em `COLUNAS`. Se a coluna errada for usada, o site mostra
-"A tabela não tem uma coluna que o site usa (...)".
-
-Tipos de evento gravados: `entrou`, `ping` (presença, a cada 30 s), `cena`, `dado`,
-`item_add`, `item_del`.
-
-## Conferir o esquema e as políticas (só leitura)
-
-No Supabase: **SQL Editor**, cole e rode (não altera nada):
+## Esquema (do `supabase.sql`, conferido no banco real)
 
 ```sql
--- colunas
-select column_name, data_type, is_nullable, column_default
-from information_schema.columns
-where table_schema = 'public' and table_name = 'rpg_events'
-order by ordinal_position;
-
--- RLS ligado?
-select relname, relrowsecurity from pg_class where relname = 'rpg_events';
-
--- políticas
-select policyname, cmd, roles, qual, with_check
-from pg_policies
-where schemaname = 'public' and tablename = 'rpg_events';
+create table if not exists public.rpg_events (
+  id bigint generated always as identity primary key,
+  room text not null check (char_length(room) between 4 and 20),
+  actor text not null check (char_length(actor) between 1 and 40),
+  kind text not null check (kind in ('scene','roll','item')),
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
 ```
 
-## O que as políticas precisam permitir (e nada mais)
+Conferência feita pela API com a chave pública (só leitura): `select=id,room,actor,kind,payload,created_at`
+responde 200; uma coluna inexistente responde 400 (`42703`); `UPDATE` e `DELETE` respondem
+`permission denied` (42501). Os nomes ficam em `js/supabase.js`, no objeto `COLUNAS`.
 
-| Operação | Para quem | Precisa? |
+## O que o site grava
+
+| `kind` | `payload` | Exemplo no histórico |
 |---|---|---|
-| `SELECT` | `anon` | sim (ler os eventos da sala) |
-| `INSERT` | `anon` | sim (gravar evento) |
-| `UPDATE` | ninguém | **não** |
-| `DELETE` | ninguém | **não** |
+| `scene` | `{"cena": "floresta" \| "caverna" \| "casa"}` | Pai levou o grupo para: Caverna dos Cristais. |
+| `roll` | `{"lados": 20, "valor": 1..20}` | Miguel rolou D20: 17 — Sucesso. |
+| `item` | `{"acao": "add" \| "del", "jogador": "...", "item": "..."}` | Vitória pegou: Lanterna. |
 
-O site faz o `INSERT` sem pedir a linha de volta, então não depende de `RETURNING`.
+O código da sala vai de 4 a 20 letras ou números (a mesma regra do `check` do banco).
+
+**Presença** ("Na sala agora") não usa a tabela: vem do canal de presença do Supabase
+Realtime, um por sala. Quem fecha a aba ou perde a conexão some sozinho. Assim não foi
+preciso criar um `kind` novo nem mexer no banco.
+
+## Políticas (do `supabase.sql`)
+
+| Operação | Para `anon` | Situação |
+|---|---|---|
+| `SELECT` | `using (true)` | necessária: ler os eventos |
+| `INSERT` | `with check (true)` | necessária: gravar evento |
+| `UPDATE` | sem política e sem `grant` | negada (conferido) |
+| `DELETE` | sem política e sem `grant` | negada (conferido) |
+
+São só as operações que o teste usa. Nada foi alterado no banco.
 
 ## Limite honesto da segurança
 
-Não há login. Quem tiver a Project URL e a Publishable key consegue ler **todas** as salas
-e gravar eventos em qualquer uma, inclusive pela API, sem usar o site (e, com isso, inventar
-um resultado de dado). O código da sala separa as partidas, mas **não é senha**. Para um
-teste em família, sem dados pessoais, isso é aceitável. Para algo aberto ao público, o
-caminho é login (Supabase Auth, mesmo anônimo) e políticas por sala.
+Não há login. Quem tiver a Project URL e a Publishable key (que estão no site, porque o
+navegador precisa delas) consegue ler **todas** as salas e gravar eventos em qualquer uma
+pela API, sem usar o site, inclusive inventar um resultado de dado ou gravar um texto
+qualquer no `payload`. O código da sala separa as partidas, mas **não é senha**. O site
+mostra tudo como texto (nunca como HTML) e ignora eventos fora do formato acima.
 
-Um reforço barato, que **não** foi aplicado (só com sua autorização), é limitar o que o
-`INSERT` aceita, por exemplo:
+Para o teste em família, sem dados pessoais, isso é aceitável. Antes de abrir ao público:
+login (Supabase Auth, mesmo anônimo) e políticas por sala.
+
+Um reforço barato, **não aplicado** (só com sua autorização), é apertar o `INSERT`:
 
 ```sql
--- EXEMPLO, não executado. Ajuste o nome da política existente antes.
+-- EXEMPLO, não executado.
+-- drop policy "prototype_add_events" on public.rpg_events;
+-- create policy "prototype_add_events" on public.rpg_events for insert to anon
 -- with check (
---   char_length(room) between 1 and 32
---   and actor in ('Pai','Natasha','Vitória','Miguel')
---   and event_type in ('entrou','ping','cena','dado','item_add','item_del')
--- )
+--   actor in ('Pai','Natasha','Vitória','Miguel')
+--   and pg_column_size(payload) < 500
+-- );
+```
+
+## Limpar os eventos de teste
+
+O teste automático (`teste/real.js`) grava nas salas `TESTECLAUDE1` e `TESTECLAUDE2`.
+A chave pública não apaga nada; para limpar, no SQL Editor do Supabase:
+
+```sql
+delete from public.rpg_events where room in ('TESTECLAUDE1', 'TESTECLAUDE2');
 ```

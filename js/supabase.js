@@ -14,13 +14,12 @@
   var TABELA = 'rpg_events';
 
   // Nome da coluna no banco para cada papel.
-  // id, room e actor são confirmados. tipo, dados e criado são os que o
-  // script SQL precisa confirmar (ver sql/README.md).
+  // Conferidos no banco real e no supabase.sql (ver sql/README.md).
   var COLUNAS = {
     id: 'id',
     sala: 'room',
     autor: 'actor',
-    tipo: 'event_type',
+    tipo: 'kind',
     dados: 'payload',
     criado: 'created_at'
   };
@@ -141,6 +140,29 @@
     linha[COLUNAS.dados] = dados || {};
     var r = await this.cliente.from(TABELA).insert(linha).abortSignal(tempoLimite(8000));
     if (r.error) throw r.error;
+  };
+
+  // Presença: canal do Supabase Realtime por sala. Quem está com o site aberto
+  // aparece; fechou a aba ou perdeu a conexão, some. Não grava nada no banco.
+  Sala.prototype.presenca = function (jogador, aoMudar, aoStatus) {
+    var canal = this.cliente.channel('vds-presenca-' + this.sala, {
+      config: { presence: { key: jogador + '-' + Math.random().toString(36).slice(2, 8) } }
+    });
+    canal.on('presence', { event: 'sync' }, function () {
+      var nomes = new Set(), st = canal.presenceState();
+      Object.keys(st).forEach(function (k) {
+        st[k].forEach(function (m) { if (m && m.jogador) nomes.add(m.jogador); });
+      });
+      aoMudar(nomes);
+    });
+    canal.subscribe(function (st) {
+      aoStatus(st);
+      if (st === 'SUBSCRIBED') canal.track({ jogador: jogador });
+    });
+    this.canal = canal;
+  };
+  Sala.prototype.sairPresenca = function () {
+    if (this.canal) { this.cliente.removeChannel(this.canal); this.canal = null; }
   };
 
   window.VDS_DADOS = {

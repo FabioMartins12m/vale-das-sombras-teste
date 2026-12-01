@@ -54,9 +54,13 @@ async function rotaSupabase(route) {
     let corpo = JSON.parse(req.postData());
     if (!Array.isArray(corpo)) corpo = [corpo];
     for (const l of corpo) {
-      const ok = ['room', 'actor', 'event_type', 'payload'];
+      const ok = ['room', 'actor', 'kind', 'payload'];
       for (const k of Object.keys(l)) if (!ok.includes(k)) {
         return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST204', message: `Could not find the '${k}' column of 'rpg_events' in the schema cache` }) });
+      }
+      // mesmas regras (check) do supabase.sql
+      if (!['scene', 'roll', 'item'].includes(l.kind) || !(l.room.length >= 4 && l.room.length <= 20) || !(l.actor.length >= 1 && l.actor.length <= 40)) {
+        return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: '23514', message: 'new row violates check constraint' }) });
       }
       banco.linhas.push({ id: ID_UUID ? crypto.randomUUID() : banco.prox++, created_at: new Date(Date.now() + banco.linhas.length).toISOString(), ...l });
     }
@@ -90,7 +94,7 @@ async function aparelho(browser, site, opts, erros) {
   await ctx.route(URL_SB + '/**', rotaSupabase);
   const page = await ctx.newPage();
   page.on('pageerror', e => erros.push(e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_CONNECTION_REFUSED/.test(m.text())) erros.push(m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_CONNECTION_REFUSED|WebSocket connection to 'wss:\/\/teste/.test(m.text())) erros.push(m.text()); });
   await page.goto(site);
   return page;
 }
@@ -187,9 +191,12 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
   conferir((await tablet.textContent('#cenaNome')) === 'Caverna dos Cristais', 'tablet continua na Caverna');
   conferir(!/Vitória/.test(await tablet.textContent('#histCentral')), 'tablet não vê eventos da outra sala');
 
-  console.log('Presença');
-  const pres = await tablet.$$eval('#presenca li.on', ls => ls.map(l => l.textContent));
-  conferir(pres.some(t => t.startsWith('Pai')) && pres.some(t => t.startsWith('Miguel')) && !pres.some(t => t.startsWith('Vitória')), 'na sala agora: ' + pres.join(', '));
+  console.log('Presença (sem Realtime no banco falso)');
+  conferir((await tablet.$$('#presenca li.on')).length === 0, 'sem Realtime, ninguém aparece como online por engano');
+  console.log('Sala curta');
+  const curto = await aparelho(browser, site, { viewport: { width: 800, height: 600 } }, erros);
+  await entrar(curto, 'Pai', 'ABC');
+  conferir(/4 a 20/.test(await curto.textContent('#erroEntrada')), 'sala com menos de 4 letras é recusada antes do banco');
 
   console.log('Queda de conexão');
   banco.fora = true;

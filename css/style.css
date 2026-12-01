@@ -237,6 +237,8 @@ body[data-visao=central] .cena { aspect-ratio: auto; min-height: 320px; }
 .presenca .on .bolinha { background: var(--verde); box-shadow: 0 0 8px var(--verde); }
 .presenca .off { color: var(--suave); }
 
+.nota-pres { color: var(--suave); font-size: .8rem; margin: 8px 0 0; }
+
 /* ---------- histórico ---------- */
 .historico { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .hist-central .historico { max-height: 52vh; overflow-y: auto; }
